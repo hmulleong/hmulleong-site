@@ -753,3 +753,90 @@ a.wc:hover img{transform:scale(1.045)}
 @media (prefers-reduced-motion:reduce){.chc-in{opacity:1;transform:none;transition:none}}
 .chx:has(.ph){background:#24221E}
 .chx .ph{color:#57524A}
+
+/* ===== 메인 캐릭터: 핀 꽂은 사진 콜라주 ===== */
+:root{--pin:#C0602F}
+.clg{--u:calc(var(--sw) / var(--cw0));position:relative;flex:0 0 auto;width:var(--sw);height:calc(var(--sw) * var(--ch0) / var(--cw0))}
+.clg-d{--cw0:150;--ch0:100;--sw:min(100cqw,calc(100cqh * 1.5))}
+.clg-m{--cw0:100;--ch0:289;--sw:min(100cqw,calc(100cqh * 100 / 289));display:none}
+.clg-t{--cw0:100;--ch0:144;--sw:min(100cqw,calc(100cqh * 100 / 144));display:none}
+@media (min-width:641px) and (max-aspect-ratio:1/1){.clg-d{display:none}.clg-t{display:block}}
+@media (max-width:640px){.clg-d,.clg-t{display:none}.clg-m{display:block}}
+.clg-t .cl-t .lt{font-size:calc(var(--u) * 5.2)}
+.clg-t .cl-t b{font-size:calc(var(--u) * 6.2)}
+.clf{position:absolute;left:calc(var(--x) * var(--u));top:calc(var(--y) * var(--u));width:calc(var(--w) * var(--u));aspect-ratio:var(--ar);will-change:transform}
+.clf:hover{z-index:6!important}
+/* 스크롤해서 보이면 아래에서 떠오름 */
+.clf-in{position:absolute;inset:0;opacity:0;transform:translateY(120px);transition:opacity 1s ease,transform 1.3s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--k) * 110ms)}
+.clg.in .clf-in{opacity:1;transform:none}
+.clf-c{position:absolute;inset:0;display:block;background:#24221E;color:#F3EDE2;text-decoration:none;transform:rotate(var(--r,0deg));box-shadow:0 16px 30px -14px rgba(26,20,12,.55);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.clf-c:hover{transform:translateY(-6px);box-shadow:0 28px 44px -16px rgba(26,20,12,.6)}
+.clf-im{position:absolute;inset:0;overflow:hidden}
+.clf-im img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(var(--z,1));transition:filter .4s}
+.clf-c.lock .clf-im img{filter:blur(16px) brightness(.62)}
+.clf-c.fill .clf-im img{filter:saturate(.8)}
+.clf-c.fill.lock .clf-im img{filter:blur(16px) brightness(.62)}
+.clf-c:not(.fill) .clf-im::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,14,12,0) 55%,rgba(15,14,12,.78))}
+.clf-im .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-serif);font-size:calc(var(--w) * var(--u) * .4);color:#57524A}
+.clf-cap{position:absolute;left:9%;right:9%;bottom:9%;z-index:2;display:flex;flex-direction:column;gap:2px}
+.clf-no{font:500 10px var(--f-display);letter-spacing:.22em;opacity:.8}
+.clf-cap b{font-family:var(--f-serif);font-weight:500;font-size:max(14px,calc(var(--w) * var(--u) * .085));line-height:1.25}
+.clf-c:hover .clf-cap b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.clf .b19{top:8px;right:8px;min-width:26px;height:20px;font-size:10px}
+.clf-pin{position:absolute;left:var(--px,50%);bottom:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--pin);box-shadow:0 2px 5px rgba(0,0,0,.3),inset 0 -2px 3px rgba(0,0,0,.18);z-index:3;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(var(--k) * 110ms + .8s)}
+.clg.in .clf-pin{transform:scale(1)}
+.cl-t{position:absolute;left:calc(var(--x) * var(--u));top:calc(var(--y) * var(--u));width:calc(var(--w) * var(--u));z-index:1}
+.cl-t .clf-in{position:relative;inset:auto;display:flex;flex-direction:column;align-items:flex-start;font-family:var(--f-display);color:var(--fg)}
+.cl-t .sec-idx{margin-bottom:calc(var(--u) * 3)}
+.cl-t .lt{font-weight:300;font-size:calc(var(--u) * 5.4);line-height:1;color:#8A8377}
+.cl-t b{font-weight:600;font-size:calc(var(--u) * 6.6);line-height:1.05;text-transform:uppercase;margin-top:.08em}
+.cl-t p{margin:calc(var(--u) * 2.6) 0 calc(var(--u) * 3);max-width:340px;font:300 13px/1.7 var(--f-body);color:var(--muted)}
+.cl-t em{display:block;font-style:normal;font:500 10px var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:var(--fg);margin-bottom:4px}
+.clg-m .cl-t .lt{font-size:calc(var(--u) * 10)}
+.clg-m .cl-t b{font-size:calc(var(--u) * 12)}
+.clg-m .cl-t p{margin:10px 0 14px;font-size:12px}
+.clg-m .cl-t .pill{height:42px;padding:0 16px;font-size:12.5px}
+.clg-m .clf-pin{width:11px;height:11px;margin-left:-5.5px;bottom:-5.5px}
+@media (prefers-reduced-motion:reduce){.clf-in{opacity:1;transform:none;transition:none}.clf-pin{transform:none;transition:none}}
+/* 폰: 안내 글자·버튼도 화면 폭에 맞춰 같이 줄어들게 (사진과 간격 유지) */
+.clg-m .cl-t .sec-idx{margin-bottom:calc(var(--u) * 3);font-size:calc(var(--u) * 3.8)}
+.clg-m .cl-t em{font-size:calc(var(--u) * 3.7)}
+.clg-m .cl-t p{margin:calc(var(--u) * 3) 0 calc(var(--u) * 5);font-size:calc(var(--u) * 4.5)}
+.clg-m .cl-t .pill{height:calc(var(--u) * 15.5);padding:0 calc(var(--u) * 6);font-size:calc(var(--u) * 4.6);gap:calc(var(--u) * 4)}
+@media (min-width:641px) and (min-aspect-ratio:1/1){.ch-full{--pad:clamp(28px,4.5svh,48px)}}
+/* 큰 모니터에서는 캐릭터 섹션만 더 넓게 써서 사진이 작아 보이지 않게 */
+.ch-full.wrap{max-width:1800px}
+
+/* ===== 메인 캐릭터: 그려준 배치 (사진 6장) + 검정→베이지 그라데이션 ===== */
+.sec.chars{counter-increment:sec;background:linear-gradient(90deg,var(--ink) 0,var(--ink) calc(var(--vtr,170px) + 8px),var(--bone) calc(var(--vtr,170px) + 130px),var(--bone) 100%)}
+.chars .ch-vt .vt{color:#F8F4ED}
+.clg-d{--cw0:1145;--ch0:792;--sw:min(100cqw,calc(100cqh * 1145 / 792))}
+.clg-m{--cw0:100;--ch0:198;--sw:min(100cqw,560px);display:none}
+.clg-t{display:none!important}
+.clf{height:calc(var(--h) * var(--u));aspect-ratio:auto}
+.cl-all{position:absolute;right:calc((var(--cw0) - var(--rx)) * var(--u));top:calc(var(--ty) * var(--u));font:400 calc(var(--u) * 27)/1.2 var(--f-display);letter-spacing:.01em;color:var(--fg);text-decoration:none;white-space:nowrap;padding:4px 0}
+.cl-all .clf-in{position:static;display:inline-block}
+.cl-all:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.clf-pin{width:12px;height:12px;margin-left:-6px;bottom:-6px}
+/* 세로로 긴 화면(폰·세로 태블릿): 2열 배치, 섹션 높이는 사진 높이에 맞춤 */
+@media (max-width:640px),(max-aspect-ratio:1/1){
+  .clg-d{display:none}
+  .clg-m{display:block}
+  .ch-full{height:auto;min-height:0;max-height:none}
+  .ch-area{container-type:inline-size}
+  .cl-all{font-size:max(13px,calc(var(--u) * 4.6))}
+  .sec.chars{background:linear-gradient(90deg,var(--ink) 0,var(--ink) calc(var(--vtr,110px) + 6px),var(--bone) calc(var(--vtr,110px) + 80px),var(--bone) 100%)}
+}
+@media (max-width:640px),(max-aspect-ratio:1/1){.ch-vt{align-items:center}}
+
+/* 세로 제목 뒤: 그라데이션 대신 깔끔한 검은 네모 (글씨에서 조금만 넘어오게) + 사진과 닿지 않게 간격 */
+.sec.chars{--vtpad:36px;background:linear-gradient(90deg,var(--ink) 0,var(--ink) calc(var(--vtr,170px) + var(--vtpad)),var(--bone) calc(var(--vtr,170px) + var(--vtpad)))}
+.chars .ch-full{gap:76px}
+@media (max-width:640px),(max-aspect-ratio:1/1){
+  .sec.chars{--vtpad:22px;background:linear-gradient(90deg,var(--ink) 0,var(--ink) calc(var(--vtr,110px) + var(--vtpad)),var(--bone) calc(var(--vtr,110px) + var(--vtpad)))}
+  .chars .ch-full{gap:44px}
+}
+@media (max-width:640px){
+  .sec.chars{--vtpad:12px}
+  .chars .ch-full{gap:28px}
+}

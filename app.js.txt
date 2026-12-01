@@ -51,62 +51,67 @@ function charCard(c,i){
     '<span class="ch-img">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc((c.name||"?").charAt(0))+'</span>')+(c.adult?'<span class="b19" aria-label="성인 전용">19</span>':"")+'</span>'+
     '<span class="ch-cap"><span class="ch-no">'+pad(i+1)+'</span><span class="ch-t"><b>'+esc(c.name)+'</b>'+(c.role?'<span>'+esc(c.role)+'</span>':"")+'</span></span></a>';
 }
-/* 메인 캐릭터 섹션: 화면 높이를 꽉 채우는 세로 제목 + 네모칸 격자에 3:4 카드 (스크롤하면 떠오름) */
-/* 격자 자리: t 안내칸, a 전체보기칸, slots 캐릭터 순서 [행,열] — 남는 칸은 흐린 조각 */
-var CHG={d:{cols:4,rows:2,t:[0,1],a:[1,3],slots:[[0,0],[0,2],[1,1],[1,2],[0,3],[1,0]]},
-         m:{cols:2,rows:4,t:[0,1],a:[3,0],slots:[[0,0],[1,1],[2,0],[3,1],[1,0],[2,1]]}};
-var CH_SP=[.12,-.08,.16,-.1,.09,-.13];
-function chCard(c,i){
-  var im=src(c.cover),lk=c.adult&&!isAdult();
-  return '<a class="chx'+(lk?" lock":"")+'" href="#c-'+esc(c.id)+'">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc((c.name||"?").charAt(0))+'</span>')+
-    (c.adult?'<span class="b19" aria-label="성인 전용">19</span>':"")+'<span class="chx-cap"><span class="chx-no">'+pad(i+1)+'</span><b>'+esc(c.name)+'</b>'+(c.role?'<span class="chx-r">'+esc(c.role)+'</span>':"")+'</span></a>';
-}
-function chGrid(key){
-  var G=CHG[key],n=S.chars.length,list=S.chars.slice(0,G.slots.length),cells=[],used={};
-  var covers=S.chars.filter(function(c){return src(c.cover);}),POSF=["30% 20%","70% 45%","50% 70%","20% 60%"];
-  function at(r,c){return 'grid-area:'+(r+1)+'/'+(c+1);}
-  list.forEach(function(c,k){var s=G.slots[k];used[s[0]+"-"+s[1]]=1;
-    cells.push('<div class="chc" style="'+at(s[0],s[1])+'" data-sp="'+CH_SP[k%CH_SP.length]+'"><div class="chc-in" style="--k:'+k+'">'+chCard(c,k)+'</div></div>');});
-  used[G.t.join("-")]=1;used[G.a.join("-")]=1;
-  cells.push('<div class="chc chc-t" style="'+at(G.t[0],G.t[1])+'"><div class="chc-in" style="--k:1"><div class="chx-t"><span class="sec-idx" aria-hidden="true"></span><span class="lt">character</span><b>Index</b><p><em>'+pad(n)+' characters</em>이미지를 누르면 소개로 이동해요.</p></div></div></div>');
-  cells.push('<div class="chc chc-a" style="'+at(G.a[0],G.a[1])+'"><div class="chc-in" style="--k:'+Math.min(list.length+1,6)+'"><a class="chx-all" href="#all-chars"><span class="lt">view</span><b>All</b><span class="chx-go">모든 캐릭터 보러가기 →</span></a></div></div>');
-  var f=0;
-  for(var r=0;r<G.rows;r++)for(var c=0;c<G.cols;c++){if(used[r+"-"+c])continue;
-    var cv=covers.length?covers[f%covers.length]:null,lk=cv&&cv.adult&&!isAdult();
-    cells.push('<div class="chc chc-f" style="'+at(r,c)+'" aria-hidden="true"><div class="chc-in" style="--k:'+(3+f)+'">'+
-      (cv?'<span class="chf'+(lk?" lock":"")+'"><img src="'+esc(src(cv.cover))+'" alt="" loading="lazy" style="object-position:'+POSF[f%POSF.length]+'"></span>':'<span class="chf chf-e"></span>')+'</div></div>');f++;}
-  return '<div class="chg chg-'+key+'" style="--cols:'+G.cols+';--rows:'+G.rows+'">'+cells.join("")+'</div>';
+/* 메인 캐릭터 섹션: 화면 높이를 꽉 채우는 흰 세로 제목(검정→베이지 그라데이션 위) + 그려준 배치 그대로의 사진 6장 */
+/* 무대 크기(w×h)와 사진 자리 [x, y, 폭, 높이] — 데스크톱은 보내준 그림(1600×900)에서 잰 값. order = 캐릭터가 들어가는 순서 */
+var CL={d:{w:1145,h:792,f:[[185,0,288,390],[487,114,287,276],[788,139,357,251],[0,404,360,252],[374,404,288,388],[676,404,288,276]],
+          order:[0,4,1,5,2,3],pin:[72,70,40,30,50,78],link:[964,712]},
+        m:{w:100,h:198,f:[[0,0,48,64],[52,16,48,48],[0,106,48,34],[0,68,48,34],[52,68,48,64],[52,136,48,48]],
+          order:[0,4,1,5,2,3],pin:[72,70,40,30,50,78],link:[100,189]}};
+var CL_SP=[.1,-.08,.12,-.1,.07,-.12];
+var CL_CROP=[["50% 26%",1.7],["32% 22%",2.3],["55% 62%",1.35],["62% 30%",1.9],["45% 45%",1.15]];
+function chCollage(key){
+  var L=CL[key],n=S.chars.length,slots=[],frames=[];
+  var covers=S.chars.filter(function(c){return src(c.cover);});
+  L.order.forEach(function(fi,k){
+    if(k<n)slots[fi]={c:S.chars[k],i:k,ch:true};
+    else if(covers.length){var j=k-n,cv=covers[j%covers.length];slots[fi]={c:cv,i:S.chars.indexOf(cv),ch:false,crop:CL_CROP[Math.floor(j/covers.length)%CL_CROP.length]};}
+  });
+  var seq=0;
+  L.order.forEach(function(fi){var s=slots[fi];if(!s)return;var f=L.f[fi],c=s.c,im=src(c.cover),lk=c.adult&&!isAdult(),k=seq++;
+    var st='--x:'+f[0]+';--y:'+f[1]+';--w:'+f[2]+';--h:'+f[3]+';--px:'+L.pin[fi]+'%;z-index:'+(s.ch?3:2);
+    var img=im?'<img src="'+esc(im)+'" alt="" loading="lazy"'+(s.crop?' style="object-position:'+s.crop[0]+';--z:'+s.crop[1]+'"':'')+'>':'<span class="ph" aria-hidden="true">'+esc((c.name||"?").charAt(0))+'</span>';
+    frames[fi]='<div class="clf" style="'+st+'" data-sp="'+CL_SP[fi]+'"><div class="clf-in" style="--k:'+k+'">'+
+      '<a class="clf-c'+(lk?" lock":"")+(s.ch?"":" fill")+'" href="#c-'+esc(c.id)+'"'+(s.ch?' aria-label="'+esc(c.name)+'"':' tabindex="-1" aria-hidden="true"')+'>'+
+      '<span class="clf-im">'+img+'</span>'+(s.ch&&c.adult?'<span class="b19" aria-hidden="true">19</span>':"")+
+      (s.ch?'<span class="clf-cap"><span class="clf-no">'+pad(s.i+1)+'</span><b>'+esc(c.name)+'</b></span>':"")+'<i class="clf-pin" aria-hidden="true"></i></a></div></div>';});
+  return '<div class="clg clg-'+key+'">'+frames.join("")+
+    '<a class="cl-all" href="#all-chars" style="--rx:'+L.link[0]+';--ty:'+L.link[1]+'"><span class="clf-in" style="--k:6">View All Characters</span></a></div>';
 }
 function charsSec(){
   var n=S.chars.length;
   return '<section class="sec @T chars" id="characters"><div class="wrap ch-full"><div class="ch-vt"><h2 class="vt vt-fit" data-max="150">Characters</h2></div>'+
-    '<div class="ch-area">'+(n?chGrid("d")+chGrid("m"):'<div class="empty-g">곧 캐릭터가 올라와요.</div>')+'</div></div></section>';
+    '<div class="ch-area">'+(n?chCollage("d")+chCollage("m"):'<div class="empty-g">곧 캐릭터가 올라와요.</div>')+'</div></div></section>';
 }
 /* 세로 제목을 화면 위에서 아래까지 맞춤 (폰에서는 글자 크기 제한 + 자간으로 채움) */
 function fitVT(){
   var els=document.querySelectorAll(".vt-fit");
-  for(var i=0;i<els.length;i++){var el=els[i],H=el.parentElement.clientHeight;if(!H)continue;
+  var tall=window.matchMedia&&window.matchMedia("(max-width:640px),(max-aspect-ratio:1/1)").matches;
+  for(var i=0;i<els.length;i++){var el=els[i],H=el.parentElement.clientHeight;
+    /* 세로로 긴 화면에서는 섹션 높이가 사진 높이를 따르므로, 사진 무대 높이에 맞춤 */
+    if(tall){var box=el.closest(".ch-full"),st=box&&box.querySelectorAll(".clg");if(st)for(var q=0;q<st.length;q++)if(st[q].offsetParent){H=st[q].getBoundingClientRect().height;break;}}
+    if(!H)continue;
     var max=window.innerWidth<640?70:+(el.dataset.max||150);
     el.style.letterSpacing="0px";el.style.fontSize="100px";
     var h=el.getBoundingClientRect().height;if(!h)continue;
     var fs=100*H/h;
     if(fs>max){el.style.fontSize=max+"px";var h2=el.getBoundingClientRect().height,cnt=Array.from(el.textContent).length;el.style.letterSpacing=Math.max(0,(H-h2)/cnt).toFixed(1)+"px";}
-    else el.style.fontSize=fs.toFixed(1)+"px";}
+    else el.style.fontSize=fs.toFixed(1)+"px";
+    var sec=el.closest(".chars");if(sec)sec.style.setProperty("--vtr",Math.round(el.getBoundingClientRect().right-sec.getBoundingClientRect().left)+"px");}
 }
 var chIO=null,chRaf=false;
 function chParallax(){
-  var gs=document.querySelectorAll(".chg");if(!gs.length)return;
+  var gs=document.querySelectorAll(".clg");if(!gs.length)return;
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   var vh=window.innerHeight;
   for(var i=0;i<gs.length;i++){var g=gs[i];if(!g.offsetParent)continue;var r=g.getBoundingClientRect();
     if(r.bottom<-200||r.top>vh+200)continue;
     /* 섹션이 화면 가운데 오면 0 → 격자가 딱 맞고, 스크롤 중에는 카드마다 다른 속도로 떠다님 */
-    var d=r.top+r.height/2-vh/2,cs=g.querySelectorAll(".chc[data-sp]");
-    for(var k=0;k<cs.length;k++)cs[k].style.transform="translate3d(0,"+(d*(+cs[k].dataset.sp)*-.3).toFixed(1)+"px,0)";}
+    var d=r.top+r.height/2-vh/2,cs=g.querySelectorAll(".clf[data-sp]");
+    for(var k=0;k<cs.length;k++)cs[k].style.transform="translate3d(0,"+(d*(+cs[k].dataset.sp)*-.1).toFixed(1)+"px,0)";}
 }
 function bindChars(){
   fitVT();
-  var gs=document.querySelectorAll(".chg");
+  var gs=document.querySelectorAll(".clg");
   if(!("IntersectionObserver" in window)){for(var i=0;i<gs.length;i++)gs[i].classList.add("in");return;}
   if(chIO)chIO.disconnect();
   chIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");chIO.unobserve(e.target);}});},{threshold:.15});
