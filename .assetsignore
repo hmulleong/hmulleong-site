@@ -10,3 +10,5 @@ node_modules/
 package.json
 package-lock.json
 .dev.vars
+vercel.json
+moved.html

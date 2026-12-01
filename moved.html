@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>새 주소로 이사했어요 · Hmulleong</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hmulleong.com/">
+<meta name="theme-color" content="#0F0E0C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..500&family=Hanken+Grotesk:wght@400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#0F0E0C;color:#EDE8DE;font:300 15px/1.8 "Noto Sans KR","Hanken Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;min-height:100svh}
+  .bg{position:fixed;inset:0;background:url("https://hmulleong.com/assets/linwei/hero-poster.png") 42% 35%/cover no-repeat;opacity:.28}
+  .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,14,12,.92) 0%,rgba(15,14,12,.55) 60%,rgba(15,14,12,.35) 100%)}
+  main{position:relative;z-index:1;margin:auto 0;padding:56px max(28px,7vw);max-width:900px;animation:in 1s cubic-bezier(.2,.8,.2,1) both}
+  .k{font:500 11px "Hanken Grotesk",sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#A79F90;display:flex;align-items:center;gap:14px}
+  .k::after{content:"";width:56px;height:1px;background:currentColor;opacity:.7}
+  h1{margin:22px 0 0;font:400 clamp(44px,8vw,104px)/.92 "Bodoni Moda","Noto Serif KR",serif;letter-spacing:.02em;text-transform:uppercase}
+  p{margin:26px 0 0;font-size:16px;max-width:34em;color:#CFC8BA}
+  .addr{display:inline-block;margin-top:34px;font:400 clamp(30px,5vw,56px)/1 "Bodoni Moda",serif;color:#EDE8DE;text-decoration:none;border-bottom:1px solid rgba(237,232,222,.35);padding-bottom:8px}
+  .addr:hover{border-bottom-color:#EDE8DE}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:40px}
+  .go{display:inline-flex;align-items:center;gap:14px;height:52px;padding:0 24px;background:#EDE8DE;color:#0F0E0C;text-decoration:none;font:500 14px "Noto Sans KR",sans-serif;border:1px solid #EDE8DE;transition:background .25s,color .25s}
+  .go:hover{background:transparent;color:#EDE8DE}
+  .note{font-size:13px;color:#A79F90}
+  .note b{color:#EDE8DE;font-weight:500;font-variant-numeric:tabular-nums}
+  @keyframes in{from{opacity:0;transform:translateY(20px)}}
+  @media (prefers-reduced-motion:reduce){main{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main>
+  <span class="k">Notice · 이사 안내</span>
+  <h1>Hmulleong</h1>
+  <p>흐물렁 캐릭터 아카이브가 새 주소로 이사했어요.<br>즐겨찾기와 공유하신 링크를 새 주소로 바꿔 주세요.</p>
+  <a class="addr" id="addr" href="https://hmulleong.com/">hmulleong.com</a>
+  <div class="row">
+    <a class="go" id="go" href="https://hmulleong.com/">새 주소로 가기 <span aria-hidden="true">→</span></a>
+    <span class="note" id="note"><b id="sec">5</b>초 뒤 자동으로 이동해요</span>
+  </div>
+</main>
+<script>
+(function(){
+  /* 예전 주소에서 보던 페이지(#c-ex1 등)를 새 주소에서 그대로 열어줌 */
+  var h=location.hash&&/^#[A-Za-z0-9_-]{1,80}$/.test(location.hash)?location.hash:"";
+  var dest="https://hmulleong.com/"+h;
+  document.getElementById("go").href=dest;
+  document.getElementById("addr").href=dest;
+  var n=5,el=document.getElementById("sec");
+  var t=setInterval(function(){n--;if(n<=0){clearInterval(t);location.replace(dest);return;}el.textContent=n;},1000);
+})();
+</script>
+<noscript><p style="position:relative;z-index:1">새 주소: https://hmulleong.com</p></noscript>
+</body>
+</html>
