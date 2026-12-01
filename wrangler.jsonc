@@ -1,0 +1,25 @@
+// Cloudflare 설정 파일 — 사이트(정적 파일) + 질문함 서버(worker/index.js) + 데이터베이스
+// 고칠 곳은 ★ 표시된 세 군데뿐이에요. 자세한 순서는 ASK-SETUP.md 를 보세요.
+{
+  "name": "hmulleong-site", // Cloudflare 화면에서 만드는 Worker 이름과 똑같아야 해요
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/admin/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hmulleong-ask",
+      "database_id": "★1-D1-데이터베이스-ID-붙여넣기"
+    }
+  ],
+  "vars": {
+    "ACCESS_TEAM": "★2-팀이름", // Zero Trust 팀 이름 (예: hmulleong)
+    "ACCESS_AUD": "★3-AUD-태그" // Access 애플리케이션의 Application Audience (AUD) Tag
+  },
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

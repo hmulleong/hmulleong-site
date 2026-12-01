@@ -26,7 +26,7 @@ function giftsSorted(){return S.gifts.slice().sort(function(a,b){return (b.date|
 /* ---------- views ---------- */
 function header(home){
   return '<header class="top"><div class="wrap">'+(home?'<span class="eyebrow r1">Character Archive</span>':'<a class="logo" href="#top">'+esc(S.site.name)+'</a>')+
-    '<nav class="nav" aria-label="주 메뉴"><a href="#characters">Characters</a>'+((S.worlds||[]).length?'<a href="#worlds">Worlds</a>':"")+'<a href="#news">Notice</a><a href="#gifts">축전 · 선물</a>'+(hasLinks()?'<a href="#links">Links</a>':"")+'</nav></div></header>';
+    '<nav class="nav" aria-label="주 메뉴"><a href="#characters">Characters</a>'+((S.worlds||[]).length?'<a href="#worlds">Worlds</a>':"")+'<a href="#news">Notice</a><a href="#gifts">축전 · 선물</a>'+(hasLinks()?'<a href="#links">Links</a>':"")+'<a href="#ask" data-ask'+(askOn()?"":" hidden")+'>Ask</a></nav></div></header>';
 }
 function heroMedia(){
   var v=src(S.site.video),p=src(S.site.poster),op=Math.max(.1,Math.min(1,(+S.site.opacity||60)/100));
@@ -528,6 +528,155 @@ function dock(){
   return '<div class="dock" role="toolbar" aria-label="관리"><button data-act="new" data-t="char">+ 캐릭터</button><button data-act="new" data-t="post">+ 공지·소식</button><button data-act="new" data-t="gift">+ 축전·선물</button><button class="lead" data-act="hero">첫 화면</button></div>';
 }
 
+/* ---------- 질문함 (Cloudflare 서버가 연결돼 있을 때만 보여요) ---------- */
+var ASK={state:"wait",cfg:null},tsWidget=null;
+function askOn(){return ASK.state==="on";}
+function askProbe(){
+  return fetch("/api/ask/config",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();})
+    .then(function(d){if(!d||!d.ok)throw 0;ASK.state="on";ASK.cfg=d;},function(){ASK.state="off";});
+}
+function askApi(path,body){
+  return fetch(path,{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"})
+    .then(function(r){return r.json().catch(function(){return {ok:false,error:"서버 응답을 읽지 못했어요. 잠시 후 다시 시도해 주세요."};});},
+          function(){return {ok:false,error:"인터넷 연결을 확인해 주세요."};});
+}
+function fmtTime(ms){if(!ms)return"";var d=new Date(ms);return d.getFullYear()+"."+pad(d.getMonth()+1)+"."+pad(d.getDate());}
+function askNo(n){var s=String(n);while(s.length<4)s="0"+s;return "No. "+s;}
+function textHtml(t){return esc(t).replace(/\n/g,"<br>");}
+function mine(){try{return JSON.parse(localStorage.getItem("hm-asks")||"[]")||[];}catch(e){return [];}}
+function saveMine(no,token){try{var l=mine().filter(function(x){return x.no!==no;});l.unshift({no:no,token:token,at:Date.now()});localStorage.setItem("hm-asks",JSON.stringify(l.slice(0,20)));}catch(e){}}
+function qaItem(x){
+  return '<article class="qa"><div class="qa-q"><span class="qa-k">Q <i>'+esc(x.category)+'</i></span><p>'+textHtml(x.body)+'</p></div>'+
+    '<div class="qa-a"><span class="qa-k">A <i>'+fmtTime(x.answered_at)+'</i></span><p>'+textHtml(x.answer)+'</p></div></article>';
+}
+function loadQna(box,limit,paged,before){
+  if(!box)return;
+  askApi("/api/qna?limit="+limit+(before?"&before="+before:"")).then(function(d){
+    var old=box.querySelector(".qa-more");if(old)old.remove();
+    if(!d.ok){if(!before)box.innerHTML='<p class="status err">'+esc(d.error||"")+'</p>';return;}
+    if(!before)box.innerHTML="";
+    if(!d.items.length&&!before){box.innerHTML='<p class="hint">아직 공개된 Q&amp;A가 없어요. 공개로 답변한 질문이 여기에 모여요.</p>';return;}
+    box.insertAdjacentHTML("beforeend",d.items.map(qaItem).join(""));
+    if(paged&&d.more)box.insertAdjacentHTML("beforeend",'<button type="button" class="abtn qa-more" data-act="qamore" data-before="'+d.items[d.items.length-1].no+'">더 보기</button>');
+  });
+}
+function askSec(theme){
+  return '<section class="sec '+theme+' ask-sec" id="ask-home" data-ask'+(askOn()?"":" hidden")+'><div class="wrap">'+
+    secHead("Ask","궁금한 것, 하고 싶은 말을 남겨주세요. 이름 없이도 보낼 수 있고, 답변은 이 사이트에서 확인할 수 있어요.",
+      '<div class="ask-btns">'+more("#ask","질문 남기기")+'<a class="abtn" href="#ask-check">내 문의 확인</a></div>')+
+    '<div class="qa-list" id="qa-home"></div><a class="abtn qa-all" href="#qna">Q&amp;A 전체 보기 →</a></div></section>';
+}
+function askShell(inner,back){
+  return '<div class="bone page askpage">'+subHeader()+'<main class="wrap detail"><a class="back" href="'+(back||"#top")+'">← '+(back?"뒤로":"메인으로")+'</a>'+inner+'</main></div>'+footer();
+}
+function askOff(){return '<div class="ask-head"><h1 class="ask-h">Ask</h1><p>'+(ASK.state==="wait"?"불러오는 중…":"질문함은 준비 중이에요. 조금만 기다려 주세요.")+'</p></div>';}
+function askPage(){
+  if(!askOn())return askShell(askOff());
+  var c=ASK.cfg,L=c.limits;
+  var cats=(c.categories||["질문","문의","기타"]).map(function(x,i){return '<label class="seg-o"><input type="radio" name="category" value="'+esc(x)+'"'+(i===0?" checked":"")+'><span>'+esc(x)+'</span></label>';}).join("");
+  return askShell(
+    '<div class="ask-head"><h1 class="ask-h">Ask</h1><p>궁금한 것, 하고 싶은 말을 남겨주세요.<br>이름 없이도 보낼 수 있고, 답변은 이 사이트에서 나만 확인할 수 있어요.</p></div>'+
+    '<div class="ask-grid"><div id="ask-box"><form class="ask-form" id="ask-form" data-askform novalidate>'+
+      '<fieldset class="fld"><legend>분류</legend><div class="seg-r">'+cats+'</div></fieldset>'+
+      '<div class="fld"><label for="a-body">내용 <em>필수</em></label><textarea id="a-body" maxlength="'+L.body+'" rows="8" placeholder="궁금한 것, 하고 싶은 말을 자유롭게 적어 주세요."></textarea><span class="cnt" id="a-cnt">0 / '+L.body+'</span></div>'+
+      '<div class="fld2"><div class="fld"><label for="a-nick">닉네임 <em>선택</em></label><input id="a-nick" type="text" maxlength="'+L.nick+'" autocomplete="nickname" placeholder="비워두면 익명"></div>'+
+      '<div class="fld"><label for="a-pw">확인용 비밀번호 <em>필수</em></label><input id="a-pw" type="password" maxlength="'+L.pwMax+'" autocomplete="new-password" placeholder="'+L.pwMin+'자 이상"></div></div>'+
+      '<p class="hint">비밀번호는 답변을 확인할 때 써요. 잊어버리면 찾아드릴 수 없어서, 보낸 뒤 나오는 확인 링크를 저장해 두면 편해요.</p>'+
+      '<div class="fld"><label for="a-contact">답장받을 연락처 <em>선택</em></label><input id="a-contact" type="text" maxlength="'+L.contact+'" placeholder="이메일 또는 카카오톡 오픈프로필 링크" autocomplete="off"></div>'+
+      '<div class="consent" id="a-consent" hidden><b>개인정보 수집·이용 안내</b><ul><li>수집 항목: 연락처 (이메일 또는 오픈프로필 링크)</li><li>이용 목적: 문의에 대한 답장 연락</li><li>보관 기간: 답변 후 30일, 답변이 없으면 접수 후 90일이 지나면 자동으로 지워져요.</li><li>동의하지 않아도 연락처 없이 문의할 수 있어요.</li></ul>'+
+        '<label class="chk"><input type="checkbox" id="a-agree"> 위 내용을 확인했고, 연락처 수집·이용에 동의해요.</label></div>'+
+      '<div class="hp" aria-hidden="true"><label>website<input type="text" id="a-web" tabindex="-1" autocomplete="off"></label></div>'+
+      (c.turnstile?'<div class="ts" id="a-ts"></div>':"")+
+      '<div class="ask-actions"><button type="submit" class="pill" id="a-send">보내기</button><span class="status" id="a-status" role="status"></span></div>'+
+    '</form></div>'+
+    '<aside class="ask-side"><span class="lbl">How it works</span><ol class="steps"><li><b>보내기</b>문의 번호와 확인 링크가 나와요.</li><li><b>답변 기다리기</b>흐물렁이 이 사이트에 답변을 남겨요.</li><li><b>답변 확인</b>번호와 비밀번호, 또는 링크로 나만 볼 수 있어요.</li></ol>'+
+      '<a class="abtn" href="#ask-check">내 문의 확인 →</a><a class="abtn" href="#qna">공개된 Q&amp;A 보기 →</a></aside></div>');
+}
+function askReceipt(no,token){
+  var link=location.origin+location.pathname+"#a-"+token;
+  return '<div class="receipt"><span class="lbl">Sent</span><h2>보냈어요</h2><div class="rc-no">'+askNo(no)+'</div>'+
+    '<p>이 <b>문의 번호</b>와 <b>비밀번호</b>, 또는 아래 <b>확인 링크</b>로 답변을 볼 수 있어요. 화면을 캡처하거나 링크를 저장해 두세요.</p>'+
+    '<div class="rc-link"><input type="text" readonly value="'+esc(link)+'" id="rc-url" aria-label="확인 링크"><button type="button" class="abtn" data-act="copylink">복사</button></div>'+
+    '<div class="ask-actions"><a class="pill" href="#a-'+esc(token)+'">내 문의 보기</a><a class="abtn" href="#top">메인으로</a></div></div>';
+}
+function askCard(x){
+  var done=x.status==="answered";
+  return '<article class="ask-card"><div class="ac-top"><span class="lbl">'+askNo(x.no)+' · '+esc(x.category)+' · '+fmtTime(x.created_at)+'</span><span class="badge'+(done?" on":"")+'">'+(done?"답변 완료":"답변 대기 중")+'</span></div>'+
+    (x.nickname?'<span class="ac-nick">'+esc(x.nickname)+'</span>':"")+'<div class="ac-q">'+textHtml(x.body)+'</div>'+
+    (x.answer?'<div class="ac-a"><span class="lbl">흐물렁의 답변 · '+fmtTime(x.answered_at)+'</span><div class="ac-at">'+textHtml(x.answer)+'</div>'+
+      (x.is_public?'<p class="hint">이 답변은 Q&amp;A에 공개됐어요. 닉네임과 연락처는 공개되지 않아요.</p>':"")+'</div>'
+      :'<p class="hint ac-wait">아직 답변이 없어요. 답변이 달리면 이 링크에서 바로 볼 수 있어요.</p>')+'</article>';
+}
+function askCheckPage(){
+  if(!askOn())return askShell(askOff());
+  var list=mine();
+  return askShell('<div class="ask-head"><h1 class="ask-h">My Ask</h1><p>문의 번호와 비밀번호를 넣으면 내 질문과 답변을 볼 수 있어요.</p></div>'+
+    '<div class="ask-grid"><div><form class="ask-form" data-checkform novalidate><div class="fld2"><div class="fld"><label for="c-no">문의 번호</label><input id="c-no" type="text" inputmode="numeric" placeholder="예: 12"></div>'+
+    '<div class="fld"><label for="c-pw">비밀번호</label><input id="c-pw" type="password" autocomplete="current-password"></div></div>'+
+    '<div class="ask-actions"><button type="submit" class="pill">확인하기</button><span class="status" id="c-status" role="status"></span></div></form><div id="c-result" class="ask-one"></div></div>'+
+    '<aside class="ask-side"><span class="lbl">On this browser</span>'+
+      (list.length?'<ul class="mine">'+list.map(function(x){return '<li><a href="#a-'+esc(x.token)+'"><span>'+askNo(x.no)+'</span><small>'+fmtTime(x.at)+'</small></a></li>';}).join("")+'</ul><p class="hint">이 브라우저에서 보낸 문의예요. 다른 기기에서는 번호와 비밀번호로 확인하세요.</p>'
+        :'<p class="hint">이 브라우저에서 보낸 문의가 여기에 모여요.</p>')+
+      '<a class="abtn" href="#ask">새 질문 남기기 →</a></aside></div>',"#ask");
+}
+function askViewPage(token){
+  if(!askOn())return askShell(askOff());
+  setTimeout(function(){askApi("/api/ask/view",{token:token}).then(function(d){var box=document.getElementById("v-result");if(!box)return;
+    box.innerHTML=d.ok?askCard(d.item):'<p class="status err">'+esc(d.error||"문의를 찾지 못했어요.")+'</p>';if(d.ok)saveMine(d.item.no,token);});},0);
+  return askShell('<div class="ask-head"><h1 class="ask-h">My Ask</h1></div><div id="v-result" class="ask-one"><p class="hint">불러오는 중…</p></div>'+
+    '<div class="ask-actions"><a class="abtn" href="#ask-check">← 내 문의 확인</a><a class="abtn" href="#ask">새 질문 남기기</a></div>',"#ask-check");
+}
+function qnaPage(){
+  if(!askOn())return askShell(askOff());
+  setTimeout(function(){loadQna(document.getElementById("qa-all"),20,true);},0);
+  return askShell('<div class="ask-head"><h1 class="ask-h">Q&amp;A</h1><p>공개로 답변한 질문들이에요. 질문한 사람의 닉네임과 연락처는 공개되지 않아요.</p></div>'+
+    '<div class="qa-list" id="qa-all"><p class="hint">불러오는 중…</p></div><div class="ask-actions"><a class="pill" href="#ask">질문 남기기</a></div>');
+}
+function bindAskForm(){
+  var c=ASK.cfg;if(!c||!c.turnstile||!document.getElementById("a-ts"))return;
+  function draw(){if(window.turnstile&&document.getElementById("a-ts"))tsWidget=window.turnstile.render("#a-ts",{sitekey:c.turnstile,theme:"light"});}
+  if(window.turnstile)draw();
+  else if(!document.getElementById("ts-js")){var s=document.createElement("script");s.id="ts-js";s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=draw;document.head.appendChild(s);}
+  else document.getElementById("ts-js").addEventListener("load",draw);
+}
+document.addEventListener("input",function(e){
+  var t=e.target;if(!t||!t.id)return;
+  if(t.id==="a-body"){var n=document.getElementById("a-cnt");if(n)n.textContent=t.value.length+" / "+(ASK.cfg?ASK.cfg.limits.body:2000);}
+  if(t.id==="a-contact"){var cs=document.getElementById("a-consent");if(cs)cs.hidden=!t.value.trim();}
+});
+document.addEventListener("submit",function(e){
+  var f=e.target;if(!f||!f.hasAttribute)return;
+  if(f.hasAttribute("data-askform")){
+    e.preventDefault();
+    var st=document.getElementById("a-status"),btn=document.getElementById("a-send"),L=ASK.cfg.limits;
+    var cat=f.querySelector('input[name="category"]:checked');
+    var body=document.getElementById("a-body").value.trim(),pw=document.getElementById("a-pw").value,contact=document.getElementById("a-contact").value.trim();
+    var agree=document.getElementById("a-agree").checked;
+    if(body.length<2){setStatus(st,"내용을 두 글자 이상 적어 주세요.",true);return;}
+    if(pw.length<L.pwMin){setStatus(st,"확인용 비밀번호를 "+L.pwMin+"자 이상 정해 주세요.",true);return;}
+    if(contact&&!agree){setStatus(st,"연락처를 적었다면 수집·이용 동의에 체크해 주세요.",true);return;}
+    var ts="";if(ASK.cfg.turnstile){ts=window.turnstile&&tsWidget!=null?window.turnstile.getResponse(tsWidget):"";if(!ts){setStatus(st,"자동 입력 방지 확인을 끝내 주세요.",true);return;}}
+    btn.disabled=true;setStatus(st,"보내는 중…");
+    askApi("/api/ask",{category:cat?cat.value:"질문",body:body,nickname:document.getElementById("a-nick").value.trim(),contact:contact,consent:!!(contact&&agree),password:pw,website:document.getElementById("a-web").value,turnstile:ts}).then(function(d){
+      if(d.ok){saveMine(d.no,d.token);var box=document.getElementById("ask-box");if(box){box.innerHTML=askReceipt(d.no,d.token);window.scrollTo(0,box.getBoundingClientRect().top+window.scrollY-120);}return;}
+      btn.disabled=false;setStatus(st,d.error||"보내지 못했어요.",true);if(window.turnstile&&tsWidget!=null)window.turnstile.reset(tsWidget);
+    });
+    return;
+  }
+  if(f.hasAttribute("data-checkform")){
+    e.preventDefault();
+    var cst=document.getElementById("c-status"),no=document.getElementById("c-no").value.trim(),cpw=document.getElementById("c-pw").value;
+    if(!no||!cpw){setStatus(cst,"번호와 비밀번호를 모두 적어 주세요.",true);return;}
+    setStatus(cst,"확인하는 중…");
+    askApi("/api/ask/check",{no:no,password:cpw}).then(function(d){
+      var box=document.getElementById("c-result");
+      if(d.ok){setStatus(cst,"");box.innerHTML=askCard(d.item);saveMine(d.item.no,d.token);}
+      else{box.innerHTML="";setStatus(cst,d.error||"확인하지 못했어요.",true);}
+    });
+  }
+});
+function setStatus(el,msg,err){if(!el)return;el.textContent=msg||"";el.classList.toggle("err",!!err);}
+
 var lastMode=null;
 function route(){
   if(!S)return;
@@ -539,19 +688,24 @@ function route(){
     var item=m[1]==="c"?find(S.chars,m[2]):m[1]==="p"?find(S.posts,m[2]):find(S.gifts,m[2]);
     if(item){mode=h;html=m[1]==="c"?charView(item):m[1]==="p"?postView(item):giftView(item);}
   }else if(h==="all-chars"){mode=h;html=allChars();}
+  else if(h==="ask"){mode=h;html=askPage();}
+  else if(h==="ask-check"){mode=h;html=askCheckPage();}
+  else if(h==="qna"){mode=h;html=qnaPage();}
+  else if(/^a-[A-Za-z0-9_-]{10,60}$/.test(h)){mode=h;html=askViewPage(h.slice(2));}
   else if(h==="all-news"){mode=h;html=allNews();}
   else if(h==="all-gifts"){mode=h;html=allGifts();}
   else if(h==="worlds"){mode=h;html=worldsView();}
   else if(/^w-/.test(h)){var ww=null;(S.worlds||[]).forEach(function(x){if("w-"+x.id===h)ww=x;});if(ww){mode=h;html=worldView(ww);}}
   if(mode==="home"){anchor=h||null;if(lastMode!=="home"){html=hero()+homeSecs()+footer();}}
-  if(html!=null){app.innerHTML=html+dock();if(mode==="home")bindChars();}
+  if(html!=null){app.innerHTML=html+dock();if(mode==="home"){bindChars();if(askOn())loadQna(document.getElementById("qa-home"),3,false);}if(mode==="ask")bindAskForm();}
   if(mode!=="home"){window.scrollTo(0,0);}
   else if(lastMode!=="home"&&anchor){var el=document.getElementById(anchor);if(el)el.scrollIntoView();}
   lastMode=mode;
 }
 /* 섹션 배경: 캐릭터(본색)부터 본색·검정 번갈아 */
 function homeSecs(){
-  return [charsSec(),worldsSec(),newsSec(),giftsSec(),linksSec()].filter(Boolean).map(function(h,k){return h.replace("@T",k%2?"dark":"bone");}).join("");
+  var list=[charsSec(),worldsSec(),newsSec(),giftsSec(),linksSec()].filter(Boolean);
+  return list.map(function(h,k){return h.replace("@T",k%2?"dark":"bone");}).join("")+askSec(list.length%2?"dark":"bone");
 }
 window.addEventListener("hashchange",route);
 
@@ -563,11 +717,19 @@ document.addEventListener("click",function(e){
   if(act==="intro"){var ic=find(S.chars,b.dataset.c);if(ic)openIntro(ic,+b.dataset.k);return;}
   if(act==="lb"){var lc=find(S.chars,b.dataset.c);if(lc)openLightbox(lc,+b.dataset.k);return;}
   if(act==="unadult"){setAdult(false);var sy=window.scrollY;lastMode=null;route();window.scrollTo(0,sy);return;}
+  if(act==="copylink"){var u=document.getElementById("rc-url");if(u){u.select();try{navigator.clipboard.writeText(u.value);}catch(x){try{document.execCommand("copy");}catch(y){}}b.textContent="복사됨";}return;}
+  if(act==="qamore"){var qb=b.closest(".qa-list");loadQna(qb,20,true,b.dataset.before);b.disabled=true;return;}
   if(act==="gf"){giftFilter=b.dataset.v;document.querySelectorAll('[data-act="gf"]').forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.v===giftFilter));});var m=document.getElementById("mason");if(m)m.innerHTML=giftsGrid();return;}
 });
 
 fetch("data.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
   S=d||{};S.site=S.site||{};S.site.name=S.site.name||"Hmulleong";S.chars=S.chars||[];S.posts=S.posts||[];S.gifts=S.gifts||[];
+  var probe=askProbe();
   route();
+  probe.then(function(){
+    var els=document.querySelectorAll("[data-ask]");for(var i=0;i<els.length;i++)els[i].hidden=!askOn();
+    if(lastMode==="home"&&askOn())loadQna(document.getElementById("qa-home"),3,false);
+    if(/^(ask|ask-check|qna|a-)/.test(lastMode||"")){lastMode=null;route();}
+  });
 }).catch(function(){app.innerHTML='<div class="wrap" style="padding-block:120px;color:#BDBDBD">data.json을 불러오지 못했어요. 파일 이름과 쉼표·따옴표를 확인해 주세요.</div>';});
 })();

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ask Inbox · Hmulleong</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Hanken+Grotesk:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="/">Hmulleong</a>
+  <span class="ttl">Ask Inbox</span>
+  <span class="me" id="me"></span>
+  <a class="site" href="/">사이트로 →</a>
+</header>
+<main class="wrap">
+  <div class="head">
+    <h1>Inbox</h1>
+    <form class="search" id="search" role="search"><input type="search" id="q" placeholder="내용·닉네임·번호 검색" aria-label="검색"><button type="submit">검색</button></form>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="문의 분류"></nav>
+  <div id="msg" class="msg" role="status" hidden></div>
+  <div id="list" class="list"><p class="empty">불러오는 중…</p></div>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="admin.js"></script>
+</body>
+</html>
