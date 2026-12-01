@@ -430,15 +430,15 @@ a.wc:hover img{transform:scale(1.045)}
 .ci-meta{font:500 10.5px var(--f-display);letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
 .ci-19{color:var(--accent)}
 .mz-box{container-type:inline-size;width:100%}
-.mz{--g:8px;--cell:calc((100cqw - (var(--cols) - 1) * var(--g)) / var(--cols));display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--cell);gap:var(--g)}
+.mz{--mg:8px;--cell:calc((100cqw - (var(--cols) - 1) * var(--mg)) / var(--cols));position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--cell);gap:var(--mg);animation:mzMerge 1s cubic-bezier(.65,0,.25,1) 2s both}
 .mz-m{display:none}
-@media (max-width:760px){.mz-d{display:none}.mz-m{display:block}.mz{--g:5px}}
+@media (max-width:760px){.mz-d{display:none}.mz-m{display:block}.mz{--mg:5px;animation-name:mzMergeM}}
 /* 조각마다 같은 원본 이미지를 깔고 자기 자리만 보여줌 */
 .mz-t{position:relative;overflow:hidden;background:var(--surface);animation:mzIn 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) * 70ms + .1s)}
-.mz-t img{position:absolute;max-width:none;width:100cqw;height:calc(var(--rows) * var(--cell) + (var(--rows) - 1) * var(--g));left:calc(var(--c) * (var(--cell) + var(--g)) * -1);top:calc(var(--r) * (var(--cell) + var(--g)) * -1);object-fit:cover;object-position:50% 22%;transition:filter .5s}
+.mz-t img{position:absolute;max-width:none;width:100cqw;height:calc(var(--rows) * var(--cell) + (var(--rows) - 1) * var(--mg));left:calc(var(--c) * (var(--cell) + var(--mg)) * -1);top:calc(var(--r) * (var(--cell) + var(--mg)) * -1);object-fit:cover;object-position:50% 22%;transition:filter .5s}
 .mz-f img{filter:grayscale(1) contrast(.92)}
 .mz-f::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:.48}
-.mz-j{z-index:2;transform:translate(calc(var(--cell) * .1),calc(var(--cell) * -.13));outline:var(--g) solid var(--bg)}
+.mz-j{z-index:2;translate:calc(var(--cell) * .1) calc(var(--cell) * -.13);outline:8px solid var(--bg)}
 .mz-box.lock .mz-t img{filter:blur(18px) brightness(.62)}
 .noimg .mz-t:nth-child(odd){background:#D9D2C4}
 @keyframes mzIn{from{opacity:0;transform:translate(calc((var(--d) - 5) * 4px),calc((5 - var(--d)) * 5px)) scale(.94)}}
@@ -921,3 +921,104 @@ a.wc:hover img{transform:scale(1.045)}
 .ac-a .lbl{color:var(--dim)}
 .ac-at{font-size:16px;line-height:1.9;overflow-wrap:anywhere}
 .ac-wait{border:1px dashed var(--line-2);padding:16px 18px}
+
+/* ===== 캐릭터 첫 페이지: 쪼개져 있다가 하나로 합쳐짐 ===== */
+@property --mg{syntax:"<length>";inherits:true;initial-value:8px}
+@keyframes mzMerge{from{--mg:8px}to{--mg:0px}}
+@keyframes mzMergeM{from{--mg:5px}to{--mg:0px}}
+.mz-e,.mz-cell{background:var(--bg)}
+.mz-f img{animation:mzColor 1s ease 2s both}
+.mz-f::after{animation:mzClear 1s ease 2s both}
+.mz-t.mz-j{animation:mzIn 1s cubic-bezier(.2,.8,.2,1) both,mzBack 1s cubic-bezier(.65,0,.25,1) 2s both;animation-delay:calc(var(--d) * 70ms + .1s),2s}
+@keyframes mzColor{from{filter:grayscale(1) contrast(.92)}to{filter:none}}
+@keyframes mzClear{to{opacity:0}}
+@keyframes mzBack{to{translate:0 0;outline-width:0}}
+/* 합쳐진 뒤 뒤에 한 장짜리 원본을 깔아서 조각 사이 미세한 선까지 안 보이게 */
+.mz-full{position:absolute;left:0;top:0;z-index:-1;clip-path:inset(0);max-width:none;width:100cqw;height:calc(var(--rows) * var(--cell) + (var(--rows) - 1) * var(--mg));object-fit:cover;object-position:50% 22%;opacity:0;animation:mzShow .2s linear 3s forwards;pointer-events:none}
+@keyframes mzShow{to{opacity:1}}
+.mz-box.lock .mz-full,.mz-box.lock .mz-f img{filter:blur(18px) brightness(.62);animation-name:mzShow}
+.mz-box.lock .mz-f img{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .mz{animation:none;--mg:0px}
+  .mz-f img,.mz-f::after,.mz-t.mz-j{animation:none}
+  .mz-f img{filter:none}.mz-f::after{opacity:0}.mz-j{translate:0 0;outline-width:0}
+  .mz-full{animation:none;opacity:1}
+}
+
+/* ===== 항상 떠 있는 질문 버튼 ===== */
+.ask-fab{position:fixed;z-index:45;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:0;height:58px;padding:0;border-radius:999px;background:var(--pin,#C0602F);color:#FBF6EE;text-decoration:none;box-shadow:0 10px 26px -8px rgba(20,12,6,.55),0 0 0 1px rgba(255,255,255,.08) inset;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.ask-fab-i{width:58px;height:58px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ask-fab-t{max-width:0;overflow:hidden;white-space:nowrap;font:600 13.5px var(--f-body);transition:max-width .35s cubic-bezier(.2,.8,.2,1),padding .35s}
+.ask-fab:hover,.ask-fab:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px -8px rgba(20,12,6,.6)}
+@media (hover:hover){.ask-fab:hover .ask-fab-t,.ask-fab:focus-visible .ask-fab-t{max-width:120px;padding-right:20px}}
+.ask-fab[hidden]{display:none}
+@media (max-width:640px){.ask-fab{height:52px}.ask-fab-i{width:52px;height:52px}}
+.foot-in{padding-bottom:104px}
+
+/* ===== 캐릭터 상세: 사진·움짤을 3:4 그대로, 큰 글씨는 사진 옆으로 ===== */
+.sl-cover::before{width:20%}
+.cv-m{left:auto;right:6cqw;top:0;bottom:auto;height:100%;width:auto;aspect-ratio:3/4}
+.sl-about::before{display:none}
+.ab{grid-template-columns:30cqw minmax(0,1fr);column-gap:5cqw;align-items:start}
+.ab-f{aspect-ratio:3/4;width:100%;margin:0}
+.ab-r .hd:first-child{--hs:11.5}
+.ab-r .sl-k{margin:2.8cqw 0 14px}
+.in{display:block}
+.in-top{display:flex;justify-content:space-between;align-items:flex-start;gap:3cqw}
+.in-top .hd{--hs:13}
+.in-note{margin:.8cqw 0 0;max-width:30%}
+.in-mid{display:grid;grid-template-columns:18% 28cqw minmax(0,1fr);column-gap:3cqw;align-items:end;margin:2.4cqw 0 0}
+.in-f{grid-column:auto;aspect-ratio:3/4;width:100%}
+.in-hw{min-width:0;padding-bottom:.4cqw}
+.in-h2{position:static;--hs:11.5}
+.in-cards{margin-top:3.4cqw}
+.wl{grid-template-columns:18% 28cqw minmax(0,1fr);column-gap:3cqw;align-items:end}
+.wl-side{grid-column:1;grid-row:1;align-self:start}
+.wl-f{grid-column:2;grid-row:1;height:auto;aspect-ratio:3/4;margin:0}
+.wl-hw{grid-column:3;grid-row:1;min-width:0}
+.wl-h{position:static;--hs:15;margin:0}
+.wl-lore{grid-column:1/-1;grid-row:2}
+.cs{align-items:start}
+.cs-f{min-height:0;aspect-ratio:3/4;margin:0}
+.bk{grid-template-columns:18% 28cqw minmax(0,1fr) auto;column-gap:3cqw;align-items:end}
+.bk-side{grid-column:1;grid-row:1;align-self:start}
+.bk-main{grid-column:2;grid-row:1;height:auto;aspect-ratio:3/4}
+.bk-hw{grid-column:3;grid-row:1;min-width:0}
+.bk-h{position:static;--hs:9;margin:0}
+.bk-v{grid-column:4;grid-row:1;align-self:stretch}
+.bk-th{aspect-ratio:3/4}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 28cqw;column-gap:5cqw;align-items:start}
+.tp-grid{grid-template-columns:1fr;gap:1.4cqw}
+.tp-h{position:static;--hs:12;margin:3.4cqw 0 0;padding:0}
+.tp-f{height:auto;aspect-ratio:3/4;margin:0}
+@container sl (max-width:700px){
+  .cv-m{position:relative;inset:auto;height:auto;width:78%;aspect-ratio:3/4;margin:-9cqw 0 0 auto}
+  .ab{grid-template-columns:1fr;row-gap:20px}
+  .ab-f{width:78%}
+  .ab-r{background:none;margin:0;padding:0}
+  .ab-r .hd:first-child{--hs:20}
+  .ab-r .hd:nth-child(2){font-size:calc(var(--hs) * 1.6cqw)}
+  .in-top{flex-direction:column;gap:10px}
+  .in-top .hd{--hs:24}
+  .in-note{max-width:none;margin:0}
+  .in-mid{grid-template-columns:1fr;row-gap:10px;margin:14px 0 0}
+  .in-side{display:none}
+  .in-f{width:78%}
+  .in-h2{--hs:21}
+  .wl{grid-template-columns:1fr;row-gap:12px}
+  .wl-side,.wl-f,.wl-hw,.wl-lore{grid-column:1;grid-row:auto}
+  .wl-f{width:78%;height:auto;margin:6px 0 0}
+  .wl-h{--hs:26;margin:0}
+  .cs-f{width:78%;margin:22px 0 0}
+  .bk{grid-template-columns:1fr;row-gap:12px}
+  .bk-main{grid-column:1;grid-row:1;width:78%}
+  .bk-hw{grid-column:1;grid-row:2}
+  .bk-side{grid-column:1;grid-row:3;margin-top:6px}
+  .bk-h{--hs:19;margin:0}
+  .bk-v{display:none}
+  .tp{grid-template-columns:1fr;row-gap:18px}
+  .tp-h{--hs:22;margin:12px 0 0}
+  .tp-f{width:78%}
+}
+/* 폰: 메뉴가 두 줄이 되어도 세로 이름과 겹치지 않게 */
+@media (max-width:640px){.vname{font-size:min(13.5svh,calc((100svh - 240px) / (var(--n) * .72)))}}

@@ -184,7 +184,7 @@ function linksSec(){
   var pl=platforms(),pu=safeUrl(S.site.pushoong),k=0;
   function row(url,title,kicker,note){k++;
     return '<a class="acc-r" href="'+esc(url)+'" target="_blank" rel="noopener"><span class="acc-n">'+pad(k)+'</span><span class="acc-t">'+(kicker?'<small>'+kicker+'</small>':"")+'<b>'+title+'</b></span><span class="acc-d">'+(note||"")+'</span><span class="acc-go" aria-hidden="true">↗</span></a>';}
-  return '<section class="sec @T" id="links"><div class="wrap">'+secHead("Links","캐릭터를 만날 수 있는 곳, 그리고 하고 싶은 말을 남기는 곳.")+
+  return '<section class="sec @T" id="links"><div class="wrap">'+secHead("Links","흐물렁의 캐릭터를 만날 수 있는 곳이에요.")+
     '<div class="acc"><div class="acc-r acc-h" aria-hidden="true"><span>No.</span><span>Place</span><span>Note</span><span></span></div>'+
     (pu?row(pu,"익명으로 말 걸기","Anonymous · 푸슝","궁금한 것, 하고 싶은 말을 익명으로 남겨주세요."):"")+
     pl.map(function(l){return row(safeUrl(l.url),esc(l.label),"",esc(l.note||""));}).join("")+'</div></div></section>';
@@ -258,7 +258,8 @@ function mosaic(c,key,i,locked){
       for(var rr=r;rr<rows;rr++)for(var kk=k;kk<cols;kk++)if(M.map[rr].charAt(kk)===ch){if(rr>r2)r2=rr;if(kk>k2)k2=kk;}
       out.push('<div class="mz-cell" style="grid-area:'+(r+1)+'/'+(k+1)+'/'+(r2+2)+'/'+(k2+2)+'">'+mzText(ch,c,i,k2-k+1,r2-r+1)+'</div>');}
   }
-  return '<div class="mz-box mz-'+key+(locked?" lock":"")+(im?"":" noimg")+'"'+(key==="d"?' role="img" aria-label="'+esc(c.name)+' 이미지"':' aria-hidden="true"')+'><div class="mz" style="--cols:'+cols+';--rows:'+rows+'">'+out.join("")+'</div></div>';
+  return '<div class="mz-box mz-'+key+(locked?" lock":"")+(im?"":" noimg")+'"'+(key==="d"?' role="img" aria-label="'+esc(c.name)+' 이미지"':' aria-hidden="true"')+'><div class="mz" style="--cols:'+cols+';--rows:'+rows+'">'+
+    (im?'<img class="mz-full" src="'+esc(im)+'" alt="" decoding="async">':"")+out.join("")+'</div></div>';
 }
 function charView(c){
   var i=S.chars.indexOf(c),n=S.chars.length;
@@ -286,10 +287,10 @@ function mediaTag(v,alt){
 function hd(t,cls,hs){return '<span class="hd'+(cls?" "+cls:"")+'"'+(hs?' style="--hs:'+hs+'"':"")+'>'+t+'</span>';}
 /* 굵은 헤드라인 글자 크기(cqw): 주어진 폭에 들어가게 */
 function fitHs(t,maxW,maxHs){return Math.min(maxHs,maxW/Math.max(wlen(String(t).toUpperCase(),true),1)).toFixed(2);}
-function slFig(u,cls,pos,alt){
+function slFig(u,cls,pos,alt,z){
   if(!u)return '<figure class="sl-f '+(cls||"")+' sl-ph" aria-hidden="true"></figure>';
-  var v=/\.(mp4|webm|mov)(\?|#|$)/i.test(u);
-  return '<figure class="sl-f mono '+(cls||"")+'">'+(v?'<video src="'+esc(u)+'" autoplay muted loop playsinline'+(alt?' aria-label="'+esc(alt)+'"':' aria-hidden="true"')+'></video>':'<img src="'+esc(u)+'" alt="'+esc(alt||"")+'" loading="lazy" style="object-position:'+(pos||"50% 30%")+'">')+'</figure>';
+  var v=/\.(mp4|webm|mov)(\?|#|$)/i.test(u),st=' style="object-position:'+(pos||"50% 30%")+(z&&z>1?';transform:scale('+z+')':"")+'"';
+  return '<figure class="sl-f mono '+(cls||"")+'">'+(v?'<video src="'+esc(u)+'" autoplay muted loop playsinline'+st+(alt?' aria-label="'+esc(alt)+'"':' aria-hidden="true"')+'></video>':'<img src="'+esc(u)+'" alt="'+esc(alt||"")+'" loading="lazy"'+st+'>')+'</figure>';
 }
 function charDetail(c){
   var i=S.chars.indexOf(c),n=S.chars.length,locked=c.adult&&!isAdult();
@@ -298,9 +299,13 @@ function charDetail(c){
   var nm=dispName(c),en=enName(c),cover=src(c.cover),media=src(c.media)||cover;
   var bcs=(c.bcuts||[]).map(function(b){return src(typeof b==="string"?b:b&&b.image);}).filter(Boolean);
   var stills=bcs.filter(function(u){return !/\.(mp4|webm|mov)/i.test(u);});
-  var pool=[cover].concat(stills).filter(Boolean),POS=["50% 22%","50% 42%","35% 28%","65% 30%","50% 60%"];
-  function pic(k){return pool.length?pool[k%pool.length]:"";}
-  function pos(k){return POS[k%POS.length];}
+  /* 사진은 3:4 그대로 보여주고, 같은 사진을 또 쓸 때만 부분 확대 컷으로 */
+  var pool=[cover].concat(stills).concat(src(c.media)&&src(c.media)!==cover?[src(c.media)]:[]).filter(Boolean);
+  var ZOOM=[["50% 28%",1.55],["40% 62%",1.7],["62% 40%",1.45],["50% 80%",1.6]],used=0,zi=0,seen={};
+  if(media)seen[media]=1; /* 표지에 이미 나온 움짤은 다음부터 확대 컷으로 */
+  function shot(){var k=used++;if(!pool.length)return {u:""};var u=pool[k%pool.length];
+    if(!seen[u]){seen[u]=1;return {u:u,pos:"50% 30%",z:1};}var zz=ZOOM[zi++%ZOOM.length];return {u:u,pos:zz[0],z:zz[1]};}
+  function fig(cls){var s=shot();return slFig(s.u,cls,s.pos,"",s.z);}
   var prof=(c.profile||[]).filter(function(r){return r&&r.k;});
   var intros=(c.intros||[]).filter(function(x){return x&&(x.title||x.body);});
   var lore=(c.lore||[]).filter(function(x){return x&&x.title;});
@@ -321,35 +326,35 @@ function charDetail(c){
       '<div class="cv-n"><b>'+esc(nm)+'</b>'+(en?'<span>'+esc(c.name)+'</span>':"")+(c.role?'<p>'+esc(c.role)+'</p>':"")+'</div></div>';}});
   slides.push({id:"contents",en:"Contents",ko:"목차",html:null});
   if(prof.length||tags.length)slides.push({id:"about",en:"Profile",ko:"프로필",html:function(){
-    return '<div class="ab"><div class="ab-l">'+hd("About","k")+hd(esc(nm),"k",fitHs(nm,56,11.5))+slFig(pic(1),"ab-f",pos(1))+'</div>'+
-      '<div class="ab-r"><span class="sl-k">Profile</span>'+(prof.length?'<dl class="ptable">'+prof.map(function(r){return'<div><dt>'+esc(r.k)+'</dt><dd>'+esc(r.v||"—")+'</dd></div>';}).join("")+'</dl>':"")+tagHtml+'</div></div>';}});
+    return '<div class="ab">'+fig("ab-f")+
+      '<div class="ab-r">'+hd("About","k")+hd(esc(nm),"k",fitHs(nm,52,11.5))+'<span class="sl-k">Profile</span>'+(prof.length?'<dl class="ptable">'+prof.map(function(r){return'<div><dt>'+esc(r.k)+'</dt><dd>'+esc(r.v||"—")+'</dd></div>';}).join("")+'</dl>':"")+tagHtml+'</div></div>';}});
   if(intros.length)slides.push({id:"intro",en:"Introduction",ko:"도입부",html:function(){
-    return '<div class="in"><div class="in-h">'+hd("Intro-","k")+'</div><p class="in-note">도입부를 골라 읽어보세요.<br>카드를 누르면 전문이 열려요.</p>'+
-      '<div class="in-mid"><div class="in-side"><b>'+pad(intros.length)+'</b><span>Intro'+(intros.length>1?"s":"")+'</span></div>'+slFig(pic(2),"in-f",pos(2))+hd("duction","g in-h2")+'</div>'+
+    return '<div class="in"><div class="in-top">'+hd("Intro-","k")+'<p class="in-note">도입부를 골라 읽어보세요.<br>카드를 누르면 전문이 열려요.</p></div>'+
+      '<div class="in-mid"><div class="in-side"><b>'+pad(intros.length)+'</b><span>Intro'+(intros.length>1?"s":"")+'</span></div>'+fig("in-f")+'<div class="in-hw">'+hd("duction","g in-h2")+'</div></div>'+
       '<div class="in-cards">'+intros.map(function(x,k){
         return '<button type="button" class="in-card" data-act="intro" data-c="'+esc(c.id)+'" data-k="'+k+'"><span class="in-n">Intro '+pad(k+1)+'.</span><b>'+esc(x.title||("도입부 "+(k+1)))+'</b>'+(x.hook?'<span class="in-hook">'+esc(x.hook)+'</span>':"")+'<span class="in-go">읽어보기 →</span></button>';}).join("")+'</div></div>';}});
   if(lore.length)slides.push({id:"world",en:"World",ko:"세계관",html:function(){
     return '<div class="wl"><div class="wl-side"><span class="sl-k">World</span>'+(wname?'<b>'+esc(wname)+'</b>':"")+(wo&&wo.sub?'<span>'+esc(wo.sub)+'</span>':"")+
-      (wo?'<a class="sl-link" href="#w-'+esc(wo.id)+'">세계관 보러가기 →</a>':"")+'</div>'+slFig(pic(3),"wl-f",pos(3))+hd("World","g wl-h")+
+      (wo?'<a class="sl-link" href="#w-'+esc(wo.id)+'">세계관 보러가기 →</a>':"")+'</div>'+fig("wl-f")+'<div class="wl-hw">'+hd("World","g wl-h")+'</div>'+
       '<div class="wl-lore">'+lore.map(function(x,k){return '<article><span class="sl-k">'+pad(k+1)+'</span><h3>'+esc(x.title)+'</h3><div class="prose">'+prose(x.body)+'</div></article>';}).join("")+'</div></div>';}});
   if(cast.length)slides.push({id:"cast",en:"Cast",ko:"등장인물",html:function(){
     return '<div class="cs"><div class="cs-l">'+hd("Cast","k")+'<div class="cs-list">'+cast.map(function(x){var im=src(x.image);
       return '<article class="cs-i">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="cs-ph" aria-hidden="true">'+esc(x.name.charAt(0))+'</span>')+
         '<div><h3>'+esc(x.name)+'</h3>'+(x.meta?'<span class="cs-m">'+esc(x.meta)+'</span>':"")+(x.body?'<div class="prose">'+prose(x.body)+'</div>':"")+'</div></article>';}).join("")+'</div></div>'+
-      slFig(pic(4),"cs-f",pos(4))+'</div>';}});
+      fig("cs-f")+'</div>';}});
   if(bcs.length)slides.push({id:"bcut",en:"B-Cut",ko:"B컷",html:function(){
     function th(u,k,cls){var v=/\.(mp4|webm|mov)/i.test(u);
       return '<button type="button" class="'+cls+' mono" data-act="lb" data-c="'+esc(c.id)+'" data-k="'+k+'" aria-label="B컷 '+(k+1)+' 크게 보기">'+(v?'<video src="'+esc(u)+'" muted loop autoplay playsinline></video>':'<img src="'+esc(u)+'" alt="" loading="lazy">')+'</button>';}
     return '<div class="bk"><div class="bk-side"><span class="sl-k">B-Cut · '+pad(bcs.length)+'</span><p>이미지를 누르면 크게 볼 수 있어요.</p>'+
       (bcs.length>1?'<div class="bk-thumbs">'+bcs.slice(1).map(function(u,k){return th(u,k+1,"bk-th");}).join("")+'</div>':"")+'</div>'+
-      th(bcs[0],0,"bk-main")+hd("B-Cut 01","g bk-h")+'<span class="hd k bk-v" aria-hidden="true">Gallery</span></div>';}});
+      th(bcs[0],0,"bk-main")+'<div class="bk-hw">'+hd("B-Cut 01","g bk-h")+'</div><span class="hd k bk-v" aria-hidden="true">Gallery</span></div>';}});
   if(sec.length)slides.push({id:"secret",en:"Secret",ko:"비설",html:function(){
     return '<div class="sc">'+hd("Secret","k sc-v")+'<div class="sc-r"><p class="sc-warn">⚠ 스포일러예요. 플레이 후 보는 걸 추천해요.</p><ol class="sc-l">'+
       sec.map(function(x,k){return '<li class="sc-i"><span class="sc-dot" aria-hidden="true"></span><span class="sc-k">Secret '+pad(k+1)+'.</span>'+(x.title?'<h3>'+esc(x.title)+'</h3>':"")+
         '<details class="sc-d"><summary><span class="op">펼쳐 보기</span><span class="cl">접기</span></summary><div class="prose">'+prose(x.body)+'</div></details><span class="sc-n" aria-hidden="true">'+pad(k+1)+'</span></li>';}).join("")+'</ol></div></div>';}});
   if(tips.length)slides.push({id:"tips",en:"Play Tips",ko:"플레이 팁",html:function(){
-    return '<div class="tp"><div class="tp-grid">'+tips.map(function(t,k){return '<div class="tp-i"><span class="tp-n">'+pad(k+1)+'</span><p>'+esc(t)+'</p></div>';}).join("")+'</div>'+
-      '<div class="tp-bot">'+hd("Tips","g tp-h")+slFig(pic(5),"tp-f",pos(5))+'</div></div>';}});
+    return '<div class="tp"><div class="tp-l"><div class="tp-grid">'+tips.map(function(t,k){return '<div class="tp-i"><span class="tp-n">'+pad(k+1)+'</span><p>'+esc(t)+'</p></div>';}).join("")+'</div>'+
+      hd("Tips","g tp-h")+'</div>'+fig("tp-f")+'</div>';}});
   if(c.world)slides.push({id:"same",en:"Same World",ko:"같은 세계관",html:function(){
     return '<div class="sw"><div class="sw-l">'+hd("Same","k")+hd("World","k")+
       (mates.length?'<div class="sw-mates">'+mates.map(function(x){var im=src(x.cover),lk=x.adult&&!isAdult();
@@ -365,8 +370,9 @@ function charDetail(c){
   var total=slides.length,self="#cd-"+esc(c.id);
   slides[1].html=function(){
     var rows=slides.slice(2).map(function(s,k){return '<li><a href="'+self+'" data-act="jump" data-to="s-'+s.id+'"><span class="ct-t">'+esc(s.en)+' <small>'+esc(s.ko)+'</small></span><i aria-hidden="true"></i><span class="ct-p">'+pad(k+3)+'</span></a></li>';}).join("");
+    var ctFig=fig("ct-f");
     return '<div class="ct"><div class="ct-l">'+hd("Contents","g ct-h")+'<ol class="ct-list">'+rows+'</ol><p class="ct-note"><b>Character File</b>흐물렁 캐릭터 아카이브 · '+esc(c.name)+'</p></div>'+
-      '<div class="ct-r">'+slFig(pic(0),"ct-f",pos(0))+'<div class="ct-cap"><b>'+esc(nm)+'</b><span>'+pad(i+1)+' / '+pad(n)+'</span></div></div></div>';};
+      '<div class="ct-r">'+ctFig+'<div class="ct-cap"><b>'+esc(nm)+'</b><span>'+pad(i+1)+' / '+pad(n)+'</span></div></div></div>';};
   var deck=slides.map(function(s,k){
     return '<section class="sl sl-'+s.id+'" id="s-'+s.id+'" aria-label="'+esc(s.ko)+'"><div class="sl-top"><b>'+esc(nm)+'</b><span>hmulleong archive</span><span>File '+pad(k+1)+' / '+pad(total)+'</span><span class="sl-tr">'+esc(s.ko)+(c.role?' — '+esc(c.role):"")+'</span></div>'+
       '<div class="sl-in">'+s.html()+'</div></section>';}).join("");
@@ -632,6 +638,12 @@ function qnaPage(){
   return askShell('<div class="ask-head"><h1 class="ask-h">Q&amp;A</h1><p>공개로 답변한 질문들이에요. 질문한 사람의 닉네임과 연락처는 공개되지 않아요.</p></div>'+
     '<div class="qa-list" id="qa-all"><p class="hint">불러오는 중…</p></div><div class="ask-actions"><a class="pill" href="#ask">질문 남기기</a></div>');
 }
+/* 항상 떠 있는 질문 버튼 (질문 페이지에서는 숨김) */
+var FAB_ICON='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.9 8.9 0 0 1-3.6-.8L3 20.5l1.6-4.6A8 8 0 0 1 3.6 11.5 8.4 8.4 0 0 1 12.1 3.2 8.4 8.4 0 0 1 21 11.5z"/><path d="M10.1 9.3a2.1 2.1 0 0 1 4.1.6c0 1.4-2.1 2-2.1 2"/><circle cx="12.1" cy="14.6" r=".4" fill="currentColor"/></svg>';
+function askFab(mode){
+  if(/^(ask|ask-check|qna|a-)/.test(mode||""))return"";
+  return '<a class="ask-fab" href="#ask" data-ask'+(askOn()?"":" hidden")+' aria-label="질문하기"><span class="ask-fab-i">'+FAB_ICON+'</span><span class="ask-fab-t">질문하기</span></a>';
+}
 function bindAskForm(){
   var c=ASK.cfg;if(!c||!c.turnstile||!document.getElementById("a-ts"))return;
   function draw(){if(window.turnstile&&document.getElementById("a-ts"))tsWidget=window.turnstile.render("#a-ts",{sitekey:c.turnstile,theme:"light"});}
@@ -697,7 +709,7 @@ function route(){
   else if(h==="worlds"){mode=h;html=worldsView();}
   else if(/^w-/.test(h)){var ww=null;(S.worlds||[]).forEach(function(x){if("w-"+x.id===h)ww=x;});if(ww){mode=h;html=worldView(ww);}}
   if(mode==="home"){anchor=h||null;if(lastMode!=="home"){html=hero()+homeSecs()+footer();}}
-  if(html!=null){app.innerHTML=html+dock();if(mode==="home"){bindChars();if(askOn())loadQna(document.getElementById("qa-home"),3,false);}if(mode==="ask")bindAskForm();}
+  if(html!=null){app.innerHTML=html+dock()+askFab(mode);if(mode==="home"){bindChars();if(askOn())loadQna(document.getElementById("qa-home"),3,false);}if(mode==="ask")bindAskForm();}
   if(mode!=="home"){window.scrollTo(0,0);}
   else if(lastMode!=="home"&&anchor){var el=document.getElementById(anchor);if(el)el.scrollIntoView();}
   lastMode=mode;

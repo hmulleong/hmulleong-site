@@ -5,13 +5,8 @@
     "poster": "assets/linwei/hero-poster.png",
     "opacity": 60,
     "outro": "《이정도 서사 아니면 사랑하기도 싫다》",
-    "pushoong": "https://pushoong.com/ask/7127235915",
+    "pushoong": "",
     "platforms": [
-      {
-        "label": "오픈채팅",
-        "url": "https://open.kakao.com/o/s21vvU4h",
-        "note": "흐물렁 오픈채팅방"
-      },
       {
         "label": "Umai",
         "url": "https://uumm.ai/profile/019f93b6-8842-7612-869a-98cb7b661a76",
@@ -125,7 +120,7 @@
           "image": "assets/linwei/B-cut-2.png"
         },
         {
-          "image": "assets/linwei/B-cut-3.png"
+          "image": "assets/linwei/B-cut-3.jpg"
         },
         {
           "image": "assets/linwei/B-cut-4.jpg"

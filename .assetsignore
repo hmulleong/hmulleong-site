@@ -1,0 +1,12 @@
+# 사이트에 공개하지 않을 파일 (서버 코드·설정·안내서)
+worker/
+wrangler.jsonc
+.assetsignore
+*.md
+.git/
+.github/
+.wrangler/
+node_modules/
+package.json
+package-lock.json
+.dev.vars
