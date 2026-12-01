@@ -28,6 +28,7 @@
     {
       "id": "ex1",
       "name": "린웨이",
+      "en": "Lin Wei",
       "role": "꼬맹아. X먹히고 싶어?",
       "tags": [
         "느와르",
@@ -167,6 +168,7 @@
     {
       "id": "dangunwoo",
       "name": "단건우",
+      "en": "Dan Geonwoo",
       "role": "내가 널 어떻게 이기겠어.",
       "tags": [
         "전남편",
