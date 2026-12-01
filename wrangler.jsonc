@@ -16,10 +16,10 @@
       "database_id": "581c22ba-0621-4c0e-b3e4-6df480744194"
     }
   ],
-  "vars": {
-    "ACCESS_TEAM": "★2-팀이름", // Zero Trust 팀 이름 (예: hmulleong)
-    "ACCESS_AUD": "★3-AUD-태그" // Access 애플리케이션의 Application Audience (AUD) Tag
-  },
+"vars": {
+  "ACCESS_TEAM": "round-art-a611",
+  "ACCESS_AUD": "f3c3392c1cef37d0d90945bc826b093804d615bfcd498e7c480b67105290b4c5"
+},
   "keep_vars": true,
   "observability": { "enabled": true }
 }
