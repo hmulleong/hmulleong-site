@@ -386,10 +386,13 @@ function worldChars(w){return S.chars.filter(function(c){return worldOf(c)===w;}
 function charTile(c){var im=src(c.cover),lk=c.adult&&!isAdult();
   return '<a class="wc'+(lk?" lock":"")+'" href="#c-'+esc(c.id)+'">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc((c.name||"?").charAt(0))+'</span>')+
     '<span class="sh" aria-hidden="true"></span>'+(c.adult?'<span class="b19" aria-label="성인 전용">19</span>':"")+'<span class="wc-b"><b>'+esc(c.name)+'</b>'+(c.role?'<span>'+esc(c.role)+'</span>':"")+'</span></a>';}
+function personTile(p){var im=src(p.img),u=safeUrl(p.link||"");
+  return (u?'<a class="wc" href="'+esc(u)+'" target="_blank" rel="noopener">':'<div class="wc">')+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc((p.name||"?").charAt(0))+'</span>')+
+    '<span class="sh" aria-hidden="true"></span><span class="wc-b"><b>'+esc(p.name)+'</b>'+(p.role?'<span>'+esc(p.role)+'</span>':"")+'</span>'+(u?'</a>':'</div>');}
 function soonTile(n){return '<div class="wc wc-soon"><span class="ph" aria-hidden="true">'+esc((n||"?").charAt(0))+'</span><span class="wc-b"><b>'+esc(n)+'</b><span>준비 중</span></span></div>';}
 function worldCards(ws){
   return '<div class="worlds">'+ws.map(function(w,i){var im=src(w.cover),n=worldChars(w).length;
-    (w.groups||[]).forEach(function(g){n+=(g.soon||[]).length;});
+    (w.groups||[]).forEach(function(g){n+=(g.soon||[]).length+(g.people||[]).length;});
     return '<a class="wd" href="#w-'+esc(w.id)+'"><span class="wd-img">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc((w.name||"?").charAt(0))+'</span>')+'</span>'+
       '<span class="wd-cap"><span class="wd-no">'+pad(i+1)+'</span><span class="wd-b"><b>'+esc(w.name)+'</b>'+(w.sub?'<span>'+esc(w.sub)+'</span>':"")+'</span><small>캐릭터 '+n+'</small></span></a>';}).join("")+'</div>';
 }
@@ -407,19 +410,19 @@ function worldView(w){
   var mine=worldChars(w),used={};
   var groups=(w.groups||[]).filter(function(g){return g&&g.name;}).map(function(g){
     var list=(g.chars||[]).map(function(id){var c=find(S.chars,id);if(c)used[c.id]=1;return c;}).filter(Boolean);
-    return {name:g.name,desc:g.desc||"",list:list,soon:(g.soon||[]).filter(Boolean)};});
+    return {name:g.name,desc:g.desc||"",list:list,people:(g.people||[]).filter(function(x){return x&&x.name;}),soon:(g.soon||[]).filter(Boolean)};});
   var rest=mine.filter(function(c){return !used[c.id];});
-  if(rest.length||!groups.length)groups.push({name:groups.length?"그 외":"캐릭터",desc:"",list:rest,soon:groups.length?[]:(w.soon||[])});
+  if(rest.length||!groups.length)groups.push({name:groups.length?"그 외":"캐릭터",desc:"",list:rest,people:[],soon:groups.length?[]:(w.soon||[])});
   var media=mediaTag(w.media||w.cover,w.name);
   var lore=(w.lore||[]).filter(function(x){return x&&x.title;});
-  var cats=groups.filter(function(g){return g.list.length||g.soon.length;});
+  var cats=groups.filter(function(g){return g.list.length||g.people.length||g.soon.length;});
   return subHeader()+'<main class="wrap detail"><a class="back" href="#worlds">← Worlds</a>'+
     '<div class="cd-top"><div class="cd-media iri">'+(media||'<div class="ph" aria-hidden="true">'+esc((w.name||"?").charAt(0))+'</div>')+'</div>'+
     '<div class="cd-prof"><span class="d-meta">WORLD</span><h1>'+esc(w.name)+'</h1>'+(w.sub?'<p class="sub">'+esc(w.sub)+'</p>':"")+(w.body?'<div class="prose">'+prose(w.body)+'</div>':"")+
-    (cats.length>1?'<nav class="chips" aria-label="캐릭터 카테고리">'+cats.map(function(g,k){return '<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#w-'+esc(w.id)+'" data-act="jump" data-to="cat-'+k+'">'+esc(g.name)+'<span>'+(g.list.length+g.soon.length)+'</span></a>';}).join("")+'</nav>':"")+
+    (cats.length>1?'<nav class="chips" aria-label="캐릭터 카테고리">'+cats.map(function(g,k){return '<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#w-'+esc(w.id)+'" data-act="jump" data-to="cat-'+k+'">'+esc(g.name)+'<span>'+(g.list.length+g.people.length+g.soon.length)+'</span></a>';}).join("")+'</nav>':"")+
     '</div></div>'+
-    (cats.length?cats.map(function(g,k){return '<section class="cd-sec w-cat" id="cat-'+k+'"><div class="cd-h"><span class="num">'+pad(k+1)+'</span><h2>'+esc(g.name)+' <small>'+(g.list.length+g.soon.length)+'</small></h2></div>'+(g.desc?'<p class="w-desc">'+esc(g.desc)+'</p>':"")+
-      '<div class="wcs">'+g.list.map(charTile).join("")+g.soon.map(soonTile).join("")+'</div></section>';}).join(""):'<section class="cd-sec">'+soon("이 세계관의 캐릭터는 준비 중이에요")+'</section>')+
+    (cats.length?cats.map(function(g,k){return '<section class="cd-sec w-cat" id="cat-'+k+'"><div class="cd-h"><span class="num">'+pad(k+1)+'</span><h2>'+esc(g.name)+' <small>'+(g.list.length+g.people.length+g.soon.length)+'</small></h2></div>'+(g.desc?'<p class="w-desc">'+esc(g.desc)+'</p>':"")+
+      '<div class="wcs">'+g.list.map(charTile).join("")+g.people.map(personTile).join("")+g.soon.map(soonTile).join("")+'</div></section>';}).join(""):'<section class="cd-sec">'+soon("이 세계관의 캐릭터는 준비 중이에요")+'</section>')+
     (lore.length?'<section class="cd-sec"><div class="cd-h"><span class="num">i</span><h2>세계관 노트</h2></div><div class="lore">'+lore.map(function(x){return '<article class="lore-card"><h3>'+esc(x.title)+'</h3><div class="prose">'+prose(x.body)+'</div></article>';}).join("")+'</div></section>':"")+
     (function(){var d=String(w.detail||"").trim(),u=safeUrl(d)||(/^#[\w-]+$/.test(d)?d:"");
       return '<div class="cd-end w-detail">'+(u?'<a class="pill" href="'+esc(u)+'"'+(u.charAt(0)==="#"?"":' target="_blank" rel="noopener"')+'><span class="l">상세 세계관 소개 페이지 가기 ↗</span></a>':'<span class="w-detail-soon">상세 세계관 소개 페이지 · 준비 중</span>')+

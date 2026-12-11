@@ -456,21 +456,58 @@
           "name": "워든 코어 1팀",
           "desc": "던전을 닫고 흘림것을 막는 토벌대. 지금은 빼앗긴 전당주를 쫓고 있다.",
           "chars": [],
-          "soon": [
-            "설온",
-            "청운",
-            "윤이린"
+          "soon": [],
+          "people": [
+            {
+              "name": "설온",
+              "role": "반쪽을 잃은 팀장",
+              "img": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/0e0dee8b-28fd-4ef4-c5b5-5143fb73c500/public",
+              "link": "https://hmulleong.com/lien/#faces"
+            },
+            {
+              "name": "청운",
+              "role": "푸른 짐승을 부리는 눈",
+              "img": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/21b6dfe9-bd98-477a-e332-992546af9d00/public",
+              "link": "https://hmulleong.com/lien/#faces"
+            },
+            {
+              "name": "윤이린",
+              "role": "허물을 벗는 뱀",
+              "img": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/6480783d-0646-4f10-0bea-71da5dc6d900/public",
+              "link": "https://hmulleong.com/lien/#faces"
+            }
           ]
         },
         {
           "name": "제야",
           "desc": "구슬을 빼앗아 가는 무리. 언제나 워든 코어보다 한 수 앞서 있다.",
           "chars": [],
-          "soon": [
-            "은명",
-            "재하",
-            "렌",
-            "킬리안"
+          "soon": [],
+          "people": [
+            {
+              "name": "은명",
+              "role": "",
+              "img": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/2b0f697a-125f-4419-7c8e-c1c794585600/public",
+              "link": "https://hmulleong.com/lien/#files"
+            },
+            {
+              "name": "재하",
+              "role": "붕대 감은 잿빛 손",
+              "img": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/f96ee0ab-2a38-4ba0-8b6d-c2d5b4cf3b00/public",
+              "link": "https://hmulleong.com/lien/#files"
+            },
+            {
+              "name": "렌",
+              "role": "흰 면사포의 검",
+              "img": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/b5d2f2fc-de7a-42d8-e9d9-2333153d2500/public",
+              "link": "https://hmulleong.com/lien/#files"
+            },
+            {
+              "name": "킬리안",
+              "role": "말 없는 그림자",
+              "img": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/061bc7fb-7fd2-4bd8-ecaa-6c35a0a80b00/public",
+              "link": "https://hmulleong.com/lien/#files"
+            }
           ]
         }
       ],

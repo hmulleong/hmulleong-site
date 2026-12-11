@@ -172,6 +172,17 @@ footer .mir{display:inline-block;margin-left:14px;transform:scaleX(-1);color:#15
 .holo .row{display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px}
 .holo .pl{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,226,130,.45);background:rgba(0,0,0,.35);color:rgba(255,226,130,.6)}
 .holo .pl.tall{aspect-ratio:3/4}
+.holo .setimg{display:flex;justify-content:center;margin:6px 0 18px}
+.holo .setimg img{display:block;width:auto;max-width:100%;max-height:340px;border:1px solid rgba(255,226,130,.45)}
+.holo.inl{max-width:none;animation:none}
+.holo.inl .hin{max-height:none;overflow:visible}
+.holo.inl .hd{margin-right:0}
+.jcast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.holo .pc{border-color:rgba(255,226,130,.35);background:rgba(0,0,0,.25);text-align:left}
+.holo .pc:hover{border-color:var(--y)}
+.holo .pc .ph{background:rgba(0,0,0,.35);border-bottom-color:rgba(255,226,130,.3)}
+.holo .pc .nm b{color:#fff}
+.holo .pc .nm span{color:rgba(255,236,180,.75)}
 .holo .pl.nat{aspect-ratio:auto;align-self:start}
 .holo .pl.nat img{position:static;display:block;width:100%;height:auto}
 .holo .pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
@@ -229,6 +240,7 @@ footer .mir{display:inline-block;margin-left:14px;transform:scaleX(-1);color:#15
   .hero{padding:64px 0 52px}.hero h1{font-size:27px}
   .cast,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cast.hid .pc{width:calc((100% - 10px) / 2)}
+  .jcast{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hin{padding:22px 18px 22px}
   .holo .row{grid-template-columns:1fr}
   .holo .pl{max-width:170px}
@@ -301,7 +313,7 @@ footer .mir{display:inline-block;margin-left:14px;transform:scaleX(-1);color:#15
 <section id="files"><div class="wrap">
   <div class="sh"><h2>분류 외 문서</h2><span class="en">Unfiled</span></div>
   <p class="lead">열람실 장부에 없는 문서가 한 부 끼워져 있었다.</p>
-  <div class="tiles"><button class="tile secret" data-act="jeya"><b>출처 불명 <span class="tagx">극비</span></b><span class="en">File No. ----</span><p>누가 넣어 두었는지 기록되지 않았다.</p></button></div>
+  <div class="holo inl" id="jdoc"></div>
 </div></section>
 
 <section id="seal"><div class="wrap">
@@ -389,13 +401,13 @@ const SETS = {
     { t: "계열과 능력", en: "Lineage", tip: "재료와 쓰는 방식", body: `<p>계열은 재료, 능력은 그것을 쓰는 방식이다. 같은 불 계열이라도 능력은 사람마다 다르다.</p><p>능력마다 기술이 넷에서 여섯. 가장 큰 기술은 저주를 급격히 깊게 만든다.</p>` }
   ],
   vessel: [
-    { t: "차주", en: "Debtor", tip: "힘을 빌린 사람. 쓸수록 이자가 쌓인다.", body: `<p>내림을 받은 사람. 원하지 않았어도, 이미 내려졌다.</p><p>쓰면 쓸수록 이자가 쌓이고, 그 이자는 저주가 되어 몸에서 무언가를 가져간다.</p><details><summary>등록증</summary><p>계열과 저주 단계가 적힌 증명서. 등록하지 않은 차주는 미등록으로 쫓긴다.</p></details><details><summary>고등급 차주</summary><p>약해지는 것을 두려워해 해제를 기피한다. 그래서 저주가 더 깊어진다.</p></details>` },
-    { t: "해제자", en: "Unbinder", tip: "저주를 덜어 주는 사람. 면허는 리미션 하우스가 낸다.", body: `<p>저주를 다루는 기술을 익힌 사람들. 차주가 아니다.</p><details><summary>정화사</summary><p>저주를 손으로 덜어 내 구슬로 굳힌다. 덜어 낸 저주 일부가 정화사 몸에 고여, 무거운 일만 맡는 정화사는 몸이 잿빛으로 바랜다.</p><p>등급은 4급부터 1급. 1급은 능력을 거의 건드리지 않고 저주만 갈라 낸다. 리엔 전체에 손에 꼽는다.</p></details><details><summary>완화사 · 감정사</summary><p>완화사는 저주의 효과를 낮춘다. 감정사는 원인과 깊이를 판독한다. 등급 판정권을 쥔 숨은 권력자다.</p></details><details><summary>회색과 불법</summary><p>약팔이는 느낌만 없앤다. 저주는 그대로 쌓인다. 봉인사는 저주와 능력을 잠근다. 전이사, 저주 브로커, 무면허 정화는 불법이다.</p></details>` },
-    { t: "청산 체질", en: "Clearance", tip: "남의 구슬을 품고, 주인에게 돌려줄 수 있는 몸.", body: `<p>아주 드물게 타고나는 몸. 해제자의 기술도, 차주의 능력도 아니다. 대가가 없다.</p><details><summary>품기</summary><p>남의 저주나 구슬이 몸에 들어와도 탈이 나지 않는다. 품은 구슬의 기운은 겉으로 새어 나와, 주인과 가까운 이들은 냄새로 알아챈다.</p></details><details><summary>알아봄</summary><p>구슬에 닿으면 그 주인을 느낀다. 주인이 가까이 오면 품은 구슬이 먼저 반응한다.</p></details><details><summary>환입</summary><p>구슬을 원래 주인에게 돌려 넣는다. 오직 입으로만, 숨이 닿는 만큼 조금씩. 옛날에는 '돌려주는 입'이라 부르며 입에 담는 것도 꺼렸다.</p></details>` }
+    { t: "차주", img: CF("4e53a2b5-e8dc-4496-c1de-efbd6a589f00"), en: "Debtor", tip: "힘을 빌린 사람. 쓸수록 이자가 쌓인다.", body: `<p>내림을 받은 사람. 원하지 않았어도, 이미 내려졌다.</p><p>쓰면 쓸수록 이자가 쌓이고, 그 이자는 저주가 되어 몸에서 무언가를 가져간다.</p><details><summary>등록증</summary><p>계열과 저주 단계가 적힌 증명서. 등록하지 않은 차주는 미등록으로 쫓긴다.</p></details><details><summary>고등급 차주</summary><p>약해지는 것을 두려워해 해제를 기피한다. 그래서 저주가 더 깊어진다.</p></details>` },
+    { t: "해제자", img: CF("1e2c7369-09ae-47bf-6b74-b6b4018eb200"), en: "Unbinder", tip: "저주를 덜어 주는 사람. 면허는 리미션 하우스가 낸다.", body: `<p>저주를 다루는 기술을 익힌 사람들. 차주가 아니다.</p><details><summary>정화사</summary><p>저주를 손으로 덜어 내 구슬로 굳힌다. 덜어 낸 저주 일부가 정화사 몸에 고여, 무거운 일만 맡는 정화사는 몸이 잿빛으로 바랜다.</p><p>등급은 4급부터 1급. 1급은 능력을 거의 건드리지 않고 저주만 갈라 낸다. 리엔 전체에 손에 꼽는다.</p></details><details><summary>완화사 · 감정사</summary><p>완화사는 저주의 효과를 낮춘다. 감정사는 원인과 깊이를 판독한다. 등급 판정권을 쥔 숨은 권력자다.</p></details><details><summary>회색과 불법</summary><p>약팔이는 느낌만 없앤다. 저주는 그대로 쌓인다. 봉인사는 저주와 능력을 잠근다. 전이사, 저주 브로커, 무면허 정화는 불법이다.</p></details>` },
+    { t: "청산 체질", img: CF("f520277e-58c7-444b-90be-180f2030ce00"), en: "Clearance", tip: "남의 구슬을 품고, 주인에게 돌려줄 수 있는 몸.", body: `<p>아주 드물게 타고나는 몸. 해제자의 기술도, 차주의 능력도 아니다. 대가가 없다.</p><details><summary>품기</summary><p>남의 저주나 구슬이 몸에 들어와도 탈이 나지 않는다. 품은 구슬의 기운은 겉으로 새어 나와, 주인과 가까운 이들은 냄새로 알아챈다.</p></details><details><summary>알아봄</summary><p>구슬에 닿으면 그 주인을 느낀다. 주인이 가까이 오면 품은 구슬이 먼저 반응한다.</p></details><details><summary>환입</summary><p>구슬을 원래 주인에게 돌려 넣는다. 오직 입으로만, 숨이 닿는 만큼 조금씩. 옛날에는 '돌려주는 입'이라 부르며 입에 담는 것도 꺼렸다.</p></details>` }
   ],
   pearl: [
     { t: "전당주", en: "Lien Pearl", tip: "저주와 능력이 함께 굳은 구슬", body: `<p>덜어 낸 저주와 능력이 함께 굳은 구슬. 흔히 '구슬'이라 부른다.</p><p>빼앗기면 '전당 잡혔다', 되돌려 받으면 '찾아온다'고 말한다.</p><details><summary>구슬을 잃으면</summary><p>능력이 약해지거나 몸이 흐트러진다. 시야가 줄거나, 주기가 엉키는 식으로.</p></details><details><summary>요즘의 소문</summary><p>허가도 없이 차주들의 구슬을 빼앗아 가는 손이 있다. 이유는 알려지지 않았다.</p></details>` },
-    { t: "웨이트", en: "Counterweight", tip: "저주를 스스로 누르는 추", body: `<p>능력 안의 장치가 저주를 스스로 누르는 희귀한 차주. 저주가 사라지는 게 아니라, 능력의 한쪽이 다른 쪽을 붙잡아 균형을 맞춘다.</p><p>저주가 깊어도 멀쩡해 보여서 고등급이 많다. 명단은 공개되지 않는다.</p><details><summary>상쇄 방식</summary><p>상호 상쇄: 반대인 두 능력이 서로를 누른다. 자기 판정: 능력으로 자기 저주의 무게를 조절한다. 순환: 쓰고 되돌리는 주기로 흘려보낸다. 대체: 저주가 능력의 다른 부분으로 우회한다.</p></details><details><summary>해제자의 불문율</summary><p>웨이트는 건드리지 마라. 한쪽만 덜면 눌려 있던 저주가 한꺼번에 덮친다.</p></details>` },
+    { t: "웨이트", en: "Counterweight", tip: "저주를 스스로 누르는 차주", body: `<p>능력 안의 장치가 저주를 스스로 누르는 희귀한 차주. 저주가 사라지는 게 아니라, 능력의 한쪽이 다른 쪽을 붙잡아 균형을 맞춘다.</p><p>저주가 깊어도 멀쩡해 보여서 고등급이 많다. 명단은 공개되지 않는다.</p><details><summary>상쇄 방식</summary><p><b>상호 상쇄</b><br>반대인 두 능력이 서로를 누른다.</p><p><b>자기 판정</b><br>능력으로 자기 저주의 무게를 조절한다.</p><p><b>순환</b><br>쓰고 되돌리는 주기로 흘려보낸다.</p><p><b>대체</b><br>저주가 능력의 다른 부분으로 우회한다.</p></details><details><summary>해제자의 불문율</summary><p>웨이트는 건드리지 마라. 한쪽만 덜면 눌려 있던 저주가 한꺼번에 덮친다.</p></details>` },
     { t: "아공간", en: "The Vault", tip: "누구나 하나씩 지닌 금고", body: `<p>누구나 하나씩 지닌 개인 보관 공간. 흔히 '금고'라고 부른다. 능력이 아니라 저주가 붙지 않는다.</p><p>주인만 열 수 있고, 큰 가방 하나 정도 크기다. 살아 있는 것은 넣을 수 없다.</p><p>구슬을 넣어 두면 냄새가 옅어진다. 다만 오래 지녔던 사람의 몸에는 냄새가 남는다.</p>` }
   ],
   dungeon: [
@@ -418,49 +430,49 @@ const HANDS = [
 
 /* ===== 인물 ===== */
 const PEOPLE = [
-  { id: "seolon", g: "warden", sec: "워든 코어 1팀", name: "설온", en: "Seol-on", tag: "반쪽을 잃은 팀장", role: "워든 코어 1팀 팀장", age: "29", ab: "심판", kind: "율법 계열", abd: "선고로 대상을 지목하고, 판결로 그 죄의 무게를 달아 집행한다.", look: "밝은 하늘색 머리, 날 선 눈매, 옅은 붉은 눈. 188cm", tr: ["짜증이 많아도 목소리는 올라가지 않는다", "말이 막히면 청운에게 턱짓으로 넘긴다", "착각한 걸 알면 어색하게 사과한다"], q: "다른 지역에서도 고등급들이 하나둘 당했다더라.", img: CF("0e0dee8b-28fd-4ef4-c5b5-5143fb73c500") },
-  { id: "cheongun", g: "warden", sec: "워든 코어 1팀", name: "청운", en: "Cheong-un", tag: "푸른 짐승을 부리는 눈", role: "워든 코어 1팀 · 설온의 동생", age: "28", ab: "청만상", kind: "빛과 소환 계열", abd: "푸른 빛을 빚어 짐승과 새, 벌레의 형체를 부린다. 빚은 형체마다 별자리 이름을 붙인다.", look: "짙은 초록 장발, 초록 눈", tr: ["사람 좋은 웃음으로 형과 사람들 사이를 중재한다", "형이 형체 이름을 틀리게 부르면 매번 정정한다"], img: CF("21b6dfe9-bd98-477a-e332-992546af9d00") },
-  { id: "irin", g: "warden", sec: "워든 코어 1팀", name: "윤이린", en: "Yun I-rin", tag: "허물을 벗는 뱀", role: "워든 코어 1팀", age: "27", ab: "탈피", kind: "생명과 뱀 계열", abd: "허물을 벗는 뱀의 재생력으로 상처를 벗겨 내고 되살린다. 빛나는 뱀 형상을 다룬다.", look: "눈을 가리는 흑발, 흰 눈동자. 202cm", tr: ["귀찮다는 듯 말이 짧고 무심하다", "필요한 말만 담백하게, 가끔 살벌하게"], q: "청산 계열은 손으로 저주를 뜯고 입으로 돌려준대. 옛날 얘기지만.", img: CF("6480783d-0646-4f10-0bea-71da5dc6d900") },
-  { id: "hajun", g: "warden", sec: "워든 코어 2팀", name: "서하준", en: "Seo Ha-jun", tag: "멈춘 시계를 찬 팀장", role: "워든 코어 2팀 팀장 · 회복동", age: "26", ab: "정각", kind: "시간 계열", abd: "짧은 시간을 붙잡고 되돌린다.", look: "검은 투블럭, 피곤한 눈. 손목에 멈춘 회중시계를 감고 다닌다. 181cm", tr: ["원래는 팀원들을 웃기던 사람", "지금은 날이 서 있고 1팀에 시비를 건다"], q: "디센트국은 한 놈 짓이라는데, 웃기지 마라.", img: CF("3ca395a4-5512-4b4a-9754-8d508797a900") },
-  { id: "eunjae", g: "warden", sec: "워든 코어 2팀", name: "고은재", en: "Go Eun-jae", tag: "팀을 붙잡고 있는 사람", role: "워든 코어 2팀 부팀장 · 대리 팀장", age: "27", ab: "축지", kind: "공간 계열", abd: "거리를 접어 건너뛴다.", look: "짧은 갈색 머리, 안경. 180cm", tr: ["꼼꼼하고 침착하다", "팀장 대신 지금 팀을 붙잡고 있다", "1팀에 예의는 지키지만 거리를 둔다"], img: CF("b737db66-4ba6-4b78-6978-7e25f3951000") },
-  { id: "seorin", g: "warden", sec: "워든 코어 2팀", name: "서린", en: "Seo-rin", tag: "붕대 감은 불꽃", role: "워든 코어 2팀", age: "24", ab: "잔화", kind: "화염 계열", abd: "불을 일으키고 열을 다룬다.", look: "높게 묶은 검은 포니테일, 붉은 눈, 손가락마다 붕대. 165cm", tr: ["다혈질이고 직설적이다", "하준을 친오빠처럼 따른다"], q: "요즘 누가 차주들 저주를 멋대로 해제해서 능력을 약하게 만든다더라.", img: CF("98f3de49-a407-4872-7f96-5002ce64ae00") },
-  { id: "theo", g: "warden", sec: "워든 코어 2팀", name: "테오 애쉬", en: "Theo Ash", tag: "수첩을 든 막내", role: "워든 코어 2팀 · 애쉬가 방계", age: "22", ab: "유리", kind: "", abd: "", look: "부드러운 금발, 하늘색 눈. 늘 작은 수첩을 들고 다닌다. 174cm", tr: ["밝고 붙임성이 좋은 팀의 막내", "1팀, 특히 청운을 동경한다", "수첩에 보고서 초안과 팀원 생일이 같이 적혀 있다"], img: CF("26d363b4-3c91-435a-a8e2-ad5954067e00") },
-  { id: "leon", g: "warden", sec: "워든 코어 3팀", name: "레온 애쉬", en: "Leon Ash", tag: "그림자 없는 팀장", role: "워든 코어 3팀 팀장 · 애쉬가 방계", age: "24", ab: "무명", kind: "그림자 계열", abd: "존재를 지우고 그림자에 숨는다.", look: "백금발, 긴 앞머리로 한쪽 눈을 가린다. 보라색 눈. 발밑에 그림자가 없다. 179cm", tr: ["나른하고 무심한 척한다", "누가 이름을 불러 주면 잠깐 표정이 풀린다"], q: "애쉬가 방계는 팀마다 하나씩 박혀 있지. 다들 왜인지는 대충 알아.", img: CF("c0cc8cea-7cfe-443a-31d5-429d77e3a900") },
-  { id: "eve", g: "warden", sec: "워든 코어 3팀", name: "이브 애쉬", en: "Eve Ash", tag: "불을 숨기는 얼음", role: "워든 코어 3팀 부팀장 · 애쉬가 방계", age: "26", ab: "설화", kind: "빙결과 화염의 중복 내림", abd: "얼음을 주로 쓰고, 불은 거의 드러내지 않는다.", look: "단정하게 올린 은발, 회색 눈, 한쪽 귀에만 흑요석 귀걸이. 168cm", tr: ["냉정하고 말이 적다", "설온과 앙숙. 교육생 시절 대련 상대였다", "레온을 팀장님이라 부르지 않는다"], img: CF("679dab46-ec90-49ca-3f56-a69899c86000") },
-  { id: "jinmu", g: "warden", sec: "워든 코어 3팀", name: "진무의", en: "Jin Mu-ui", tag: "팀의 방패", role: "워든 코어 3팀", age: "29", ab: "맹약", kind: "", abd: "", look: "짧은 흑발, 덥수룩한 눈썹, 큰 손. 196cm의 거구", tr: ["순하고 우직하다", "레온을 그냥 '대장'으로 좋아한다", "매일 아침 4팀 숙소에 들러 시안의 단추를 채운다"], q: "대장 그림자가 없다는 거? 원래 그래요. 별일 아니에요.", img: CF("91b892ef-ccf2-4213-baef-cee4f3594800") },
-  { id: "dohyun", g: "warden", sec: "워든 코어 4팀 · 견습대", name: "마도현", en: "Ma Do-hyun", tag: "토벌대 최고참", role: "워든 코어 4팀 팀장 · 견습대 교관", age: "38", ab: "반석부유", kind: "대지와 염력의 중복 내림", abd: "몸을 돌처럼 굳히는 힘과 떠오르게 하는 힘이 한 그릇에 내려졌다.", look: "회색 섞인 짧은 머리, 짧은 수염, 손등에 돌 같은 흉터. 195cm", tr: ["느긋하고 말이 느리다", "후배들이 형이라 부른다", "설온을 어릴 때부터 봐 왔다"], q: "피해자들 말이야, 다 오래 버티던 놈들이지.", img: CF("69c77d8f-f3bd-4f53-182d-96858acfad00") },
-  { id: "sian", g: "warden", sec: "워든 코어 4팀 · 견습대", name: "시안", en: "Si-an", tag: "실을 다루는 견습생", role: "워든 코어 4팀 (견습대) · 전 3팀", age: "23", ab: "현사", kind: "염력과 실 계열", abd: "실처럼 가늘고 정밀한 염력으로 몰래, 섬세하게 다룬다.", look: "어깨까지 오는 연보라 머리, 라일락 눈, 손끝에 가는 실 자국. 172cm", tr: ["늘 졸려 보이고 말끝을 흐린다", "레온과 있으면 말이 없어도 편하다"], img: CF("ead1d881-80db-4008-fa66-605fa012ca00") },
+  { id: "seolon", g: "warden", sec: "워든 코어 1팀", name: "설온", en: "Seol-on", tag: "반쪽을 잃은 팀장", role: "워든 코어 1팀 팀장", age: "29", ab: "심판", kind: "율법 계열", abd: "선고로 대상을 지목하고, 판결로 그 죄의 무게를 달아 집행한다.", look: "밝은 하늘색 머리, 날 선 눈매, 옅은 붉은 눈. 188cm", tr: ["짜증이 많아도 목소리는 올라가지 않는다", "말이 막히면 청운에게 턱짓으로 넘긴다", "착각한 걸 알면 어색하게 사과한다"], q: "너.. (귀가 빨개진다) ...입술 내놔.", bd: "1월 11일", img: CF("0e0dee8b-28fd-4ef4-c5b5-5143fb73c500") },
+  { id: "cheongun", g: "warden", sec: "워든 코어 1팀", name: "청운", en: "Cheong-un", tag: "푸른 짐승을 부리는 눈", role: "워든 코어 1팀 · 설온의 동생", age: "28", ab: "청만상", kind: "빛과 소환 계열", abd: "푸른 빛을 빚어 짐승과 새, 벌레의 형체를 부린다. 빚은 형체마다 별자리 이름을 붙인다.", look: "짙은 초록 장발, 초록 눈. 187cm", tr: ["사람 좋은 웃음으로 형과 사람들 사이를 중재한다", "형이 형체 이름을 틀리게 부르면 매번 정정한다"], q: "얼굴 빨개진 거 같은데. 괜찮아?", bd: "4월 6일", img: CF("21b6dfe9-bd98-477a-e332-992546af9d00") },
+  { id: "irin", g: "warden", sec: "워든 코어 1팀", name: "윤이린", en: "Yun I-rin", tag: "허물을 벗는 뱀", role: "워든 코어 1팀", age: "27", ab: "탈피", kind: "생명과 뱀 계열", abd: "허물을 벗는 뱀의 재생력으로 상처를 벗겨 내고 되살린다. 빛나는 뱀 형상을 다룬다.", look: "눈을 가리는 흑발, 흰 눈동자. 202cm", tr: ["귀찮다는 듯 말이 짧고 무심하다", "필요한 말만 담백하게, 가끔 살벌하게"], q: "야. 추워. 난로 역할 좀 하게 안겨.", bd: "6월 24일", img: CF("6480783d-0646-4f10-0bea-71da5dc6d900") },
+  { id: "hajun", g: "warden", sec: "워든 코어 2팀", name: "서하준", en: "Seo Ha-jun", tag: "멈춘 시계를 찬 팀장", role: "워든 코어 2팀 팀장 · 회복동", age: "26", ab: "정각", kind: "시간 계열", abd: "짧은 시간을 붙잡고 되돌린다.", look: "검은 투블럭, 피곤한 눈. 손목에 멈춘 회중시계를 감고 다닌다. 181cm", tr: ["원래는 팀원들을 웃기던 사람", "지금은 날이 서 있고 1팀에 시비를 건다"], q: "설온도 뺏겼다며? 하. 똑같은 처지군.", bd: "2월 13일", img: CF("3ca395a4-5512-4b4a-9754-8d508797a900") },
+  { id: "eunjae", g: "warden", sec: "워든 코어 2팀", name: "고은재", en: "Go Eun-jae", tag: "팀을 붙잡고 있는 사람", role: "워든 코어 2팀 부팀장 · 대리 팀장", age: "27", ab: "축지", kind: "공간 계열", abd: "거리를 접어 건너뛴다.", look: "짧은 갈색 머리, 안경. 180cm", tr: ["꼼꼼하고 침착하다", "팀장 대신 지금 팀을 붙잡고 있다", "1팀에 예의는 지키지만 거리를 둔다"], q: "팀장님은 휴식중 입니다. 저한테 말하시죠", bd: "5월 11일", img: CF("b737db66-4ba6-4b78-6978-7e25f3951000") },
+  { id: "seorin", g: "warden", sec: "워든 코어 2팀", name: "서린", en: "Seo-rin", tag: "붕대 감은 불꽃", role: "워든 코어 2팀", age: "24", ab: "잔화", kind: "화염 계열", abd: "불을 일으키고 열을 다룬다.", look: "높게 묶은 검은 포니테일, 붉은 눈, 손가락마다 붕대. 165cm", tr: ["다혈질이고 직설적이다", "하준을 친오빠처럼 따른다"], q: "...하준오빠가 기운이 없잖아.", bd: "8월 1일", img: CF("98f3de49-a407-4872-7f96-5002ce64ae00") },
+  { id: "theo", g: "warden", sec: "워든 코어 2팀", name: "테오 애쉬", en: "Theo Ash", tag: "수첩을 든 막내", role: "워든 코어 2팀 · 애쉬가 방계", age: "22", ab: "유리", kind: "", abd: "", look: "부드러운 금발, 하늘색 눈. 늘 작은 수첩을 들고 다닌다. 174cm", tr: ["밝고 붙임성이 좋은 팀의 막내", "1팀, 특히 청운을 동경한다", "수첩에 보고서 초안과 팀원 생일이 같이 적혀 있다"], q: "생일이요? 누구 생일을 알고 싶으세요?", bd: "6월 19일", img: CF("26d363b4-3c91-435a-a8e2-ad5954067e00") },
+  { id: "leon", g: "warden", sec: "워든 코어 3팀", name: "레온 애쉬", en: "Leon Ash", tag: "그림자 없는 팀장", role: "워든 코어 3팀 팀장 · 애쉬가 방계", age: "24", ab: "무명", kind: "그림자 계열", abd: "존재를 지우고 그림자에 숨는다.", look: "백금발, 긴 앞머리로 한쪽 눈을 가린다. 보라색 눈. 발밑에 그림자가 없다. 179cm", tr: ["나른하고 무심한 척한다", "누가 이름을 불러 주면 잠깐 표정이 풀린다"], q: "해 좀 가리지 마라. 오랜만에 그림자 생겼으니까.", bd: "11월 30일", img: CF("c0cc8cea-7cfe-443a-31d5-429d77e3a900") },
+  { id: "eve", g: "warden", sec: "워든 코어 3팀", name: "이브 애쉬", en: "Eve Ash", tag: "불을 숨기는 얼음", role: "워든 코어 3팀 부팀장 · 애쉬가 방계", age: "26", ab: "설화", kind: "빙결과 화염의 중복 내림", abd: "얼음을 주로 쓰고, 불은 거의 드러내지 않는다.", look: "단정하게 올린 은발, 회색 눈, 한쪽 귀에만 흑요석 귀걸이. 168cm", tr: ["냉정하고 말이 적다", "설온과 앙숙. 교육생 시절 대련 상대였다", "레온을 팀장님이라 부르지 않는다"], q: "대련? 설온이나 이기고 와.", bd: "8월 17일", img: CF("679dab46-ec90-49ca-3f56-a69899c86000") },
+  { id: "jinmu", g: "warden", sec: "워든 코어 3팀", name: "진무의", en: "Jin Mu-ui", tag: "팀의 방패", role: "워든 코어 3팀", age: "29", ab: "맹약", kind: "", abd: "", look: "짧은 흑발, 덥수룩한 눈썹, 큰 손. 196cm의 거구", tr: ["순하고 우직하다", "레온을 그냥 '대장'으로 좋아한다", "매일 아침 4팀 숙소에 들러 시안의 단추를 채운다"], q: "안 물어요. 순합니다.", bd: "6월 6일", img: CF("91b892ef-ccf2-4213-baef-cee4f3594800") },
+  { id: "dohyun", g: "warden", sec: "워든 코어 4팀 · 견습대", name: "마도현", en: "Ma Do-hyun", tag: "토벌대 최고참", role: "워든 코어 4팀 팀장 · 견습대 교관", age: "38", ab: "반석부유", kind: "대지와 염력의 중복 내림", abd: "몸을 돌처럼 굳히는 힘과 떠오르게 하는 힘이 한 그릇에 내려졌다.", look: "회색 섞인 짧은 머리, 짧은 수염, 손등에 돌 같은 흉터. 195cm", tr: ["느긋하고 말이 느리다", "후배들이 형이라 부른다", "설온을 어릴 때부터 봐 왔다"], q: "나? 하하. 밥이나 더 먹고 날 걱정해라.", bd: "12월 3일", img: CF("69c77d8f-f3bd-4f53-182d-96858acfad00") },
+  { id: "sian", g: "warden", sec: "워든 코어 4팀 · 견습대", name: "시안", en: "Si-an", tag: "실을 다루는 견습생", role: "워든 코어 4팀 (견습대) · 전 3팀", age: "23", ab: "현사", kind: "염력과 실 계열", abd: "실처럼 가늘고 정밀한 염력으로 몰래, 섬세하게 다룬다.", look: "어깨까지 오는 연보라 머리, 라일락 눈, 손끝에 가는 실 자국. 172cm", tr: ["늘 졸려 보이고 말끝을 흐린다", "레온과 있으면 말이 없어도 편하다"], q: "나 단추 풀렸어. 잠궈주라.", bd: "11월 3일", img: CF("ead1d881-80db-4008-fa66-605fa012ca00") },
 
-  { id: "haesu", g: "hidden", sec: "숨어 사는 차주", name: "해무", en: "Hae-mu", tag: "젖은 손끝", role: "로우워터 로우미어 · 미등록 차주", age: "23", ab: "수류", kind: "물 계열", abd: "물을 다룬다.", look: "젖어 있는 듯한 짙은 남색 단발, 청록 눈, 손끝이 늘 젖어 있다. 163cm", tr: ["조용하고 남 눈치를 많이 본다", "도움을 받는 데 익숙하지 않다"], q: "로우미어가 잠기는 거, 다들 비 때문인 줄 알아.", img: CF("53b3740e-1fbb-4d7f-29ef-1957747a7500") },
-  { id: "mokryeon", g: "hidden", sec: "숨어 사는 차주", name: "백목련", en: "Baek Mok-ryeon", tag: "안개 속의 꽃", role: "웨스트할로우 올드라이트 · 헤지 가문 후계자", age: "27", ab: "서천화", kind: "생명과 꽃 계열", abd: "저승의 서천꽃밭에 피는 꽃을 불러내 생명을 되살린다.", look: "흰 꽃이 엉킨 긴 흑발, 연분홍 눈, 손목에 꽃잎 문신. 166cm", tr: ["고요하고 단정하다", "가문의 무게를 혼자 짊어지려 한다", "안개 속에서 가끔 사람들의 꿈에 나타난다"], img: CF("161ac2fe-91a2-4afa-8801-0ff3a53eeb00") },
-  { id: "luca", g: "hidden", sec: "숨어 사는 차주", name: "루카", en: "Luca", tag: "바다 위의 선장", role: "로우워터 글리머포트 · 나이트 크루즈 선장", age: "33", ab: "월궁", kind: "달과 약 계열", abd: "달의 궁전에서 약을 찧던 옥토끼의 힘을 빌린다.", look: "햇볕에 바랜 은발, 짧은 수염, 은빛 눈, 목에 달 모양 펜던트. 185cm", tr: ["느긋하고 장난스럽다. 뭐든 농담으로 받는다", "등록을 피해 바다 위에서 산다", "그믐밤에만 진지해진다"], q: "솔트독으로 요즘 이상한 화물이 들어와. 작고 둥근 거.", img: CF("5e37e63c-051e-41b8-fe8b-0aa225535700") },
-  { id: "noel", g: "hidden", sec: "숨어 사는 차주", name: "노엘", en: "Noel", tag: "빛의 성자", role: "웨스트할로우 그레이스 산 · 노아의 쌍둥이", age: "14", ab: "온광", kind: "빛 계열", abd: "햇볕처럼 따뜻한 빛으로 지키고 달랜다.", look: "하얀 생머리, 동그란 연금빛 눈. 늘 노아의 손을 잡고 있다. 132cm", tr: ["순하고 겁이 많다", "늘 노아 뒤에 숨는다"], q: "교단 어른들이 그러는데요, 노아는 없어도 된대요… 근데 노아 없으면 저 아파요.", img: CF("90e078a4-8100-40b6-429a-eb0659341600") },
-  { id: "noah", g: "hidden", sec: "숨어 사는 차주", name: "노아", en: "Noah", tag: "교단이 부르는 그림자", role: "웨스트할로우 그레이스 산 · 노엘의 쌍둥이 형", age: "14", ab: "암광", kind: "빛 계열", abd: "빛을 지워 어둠을 만든다.", look: "검은 생머리, 눈을 가리는 앞머리, 짙은 금빛 눈, 무릎에 늘 상처. 133cm", tr: ["당돌하고 경계심이 강하다", "노엘을 지키려고 어른에게 먼저 덤빈다"], q: "어른들이 나를 노엘한테서 떼어놓으려고 해.", img: CF("bcfef636-98ef-48e8-d738-f3a9cd66d900") },
+  { id: "haesu", g: "hidden", sec: "숨어 사는 차주", name: "해무", en: "Hae-mu", tag: "젖은 손끝", role: "로우워터 로우미어 · 미등록 차주", age: "23", ab: "수류", kind: "물 계열", abd: "물을 다룬다.", look: "젖어 있는 듯한 짙은 남색 단발, 청록 눈, 손끝이 늘 젖어 있다. 163cm", tr: ["조용하고 남 눈치를 많이 본다", "도움을 받는 데 익숙하지 않다"], q: "로우미어가 잠기는 거, 다들 비 때문인 줄 알아.", bd: "7월 7일", img: CF("53b3740e-1fbb-4d7f-29ef-1957747a7500") },
+  { id: "mokryeon", g: "hidden", sec: "숨어 사는 차주", name: "백목련", en: "Baek Mok-ryeon", tag: "안개 속의 꽃", role: "웨스트할로우 올드라이트 · 헤지 가문 후계자", age: "27", ab: "서천화", kind: "생명과 꽃 계열", abd: "저승의 서천꽃밭에 피는 꽃을 불러내 생명을 되살린다.", look: "흰 꽃이 엉킨 긴 흑발, 연분홍 눈, 손목에 꽃잎 문신. 166cm", tr: ["고요하고 단정하다", "가문의 무게를 혼자 짊어지려 한다", "안개 속에서 가끔 사람들의 꿈에 나타난다"], q: "치료요? 전 지금 못 해요.", bd: "1월 14일", img: CF("161ac2fe-91a2-4afa-8801-0ff3a53eeb00") },
+  { id: "luca", g: "hidden", sec: "숨어 사는 차주", name: "루카", en: "Luca", tag: "바다 위의 선장", role: "로우워터 글리머포트 · 나이트 크루즈 선장", age: "33", ab: "월궁", kind: "달과 약 계열", abd: "달의 궁전에서 약을 찧던 옥토끼의 힘을 빌린다.", look: "햇볕에 바랜 은발, 짧은 수염, 은빛 눈, 목에 달 모양 펜던트. 185cm", tr: ["느긋하고 장난스럽다. 뭐든 농담으로 받는다", "등록을 피해 바다 위에서 산다", "그믐밤에만 진지해진다"], q: "뭐야. 이쁜이네? 혹시 토끼 좋아해?", bd: "8월 8일", img: CF("5e37e63c-051e-41b8-fe8b-0aa225535700") },
+  { id: "noel", g: "hidden", sec: "숨어 사는 차주", name: "노엘", en: "Noel", tag: "빛의 성자", role: "웨스트할로우 그레이스 산 · 노아의 쌍둥이", age: "14", ab: "온광", kind: "빛 계열", abd: "햇볕처럼 따뜻한 빛으로 지키고 달랜다.", look: "하얀 생머리, 동그란 연금빛 눈. 늘 노아의 손을 잡고 있다. 132cm", tr: ["순하고 겁이 많다", "늘 노아 뒤에 숨는다"], q: "교단 어른들이 그러는데요, 노아는 없어도 된대요… 근데 노아 없으면 저 아파요.", bd: "10월 10일", img: CF("90e078a4-8100-40b6-429a-eb0659341600") },
+  { id: "noah", g: "hidden", sec: "숨어 사는 차주", name: "노아", en: "Noah", tag: "교단이 부르는 그림자", role: "웨스트할로우 그레이스 산 · 노엘의 쌍둥이 형", age: "14", ab: "암광", kind: "빛 계열", abd: "빛을 지워 어둠을 만든다.", look: "검은 생머리, 눈을 가리는 앞머리, 짙은 금빛 눈, 무릎에 늘 상처. 133cm", tr: ["당돌하고 경계심이 강하다", "노엘을 지키려고 어른에게 먼저 덤빈다"], q: "어른들이 나를 노엘한테서 떼어놓으려고 해.", bd: "10월 10일", img: CF("bcfef636-98ef-48e8-d738-f3a9cd66d900") },
 
-  { id: "opil", g: "ravel", sec: "라벨", name: "오필 선생", en: "Master Opil", tag: "마을의 어른", role: "라벨 · 은퇴한 정화사", age: "72", ab: "정화사", kind: "은퇴", abd: "오필 선생의 약초방에서 동네 사람들을 봐준다.", look: "짧게 친 흰 머리, 흰 수염, 회색 눈. 두 손이 손목까지 잿빛으로 바래 있다. 168cm", tr: ["온화하고 느긋하다. 마을 사람들 이름과 아픈 데를 다 기억한다", "차주 환자도 받지만 등록증부터 본다", "정화를 배우러 온 아이는 돌려보낸다"], q: "급한 저주는 없네. 급한 사람만 있지.", img: CF("b5cab8b1-9669-4409-3e83-99b85e135b00") },
+  { id: "opil", g: "ravel", sec: "라벨", name: "오필 선생", en: "Master Opil", tag: "마을의 어른", role: "라벨 · 은퇴한 정화사", age: "72", ab: "정화사", kind: "은퇴", abd: "오필 선생의 약초방에서 동네 사람들을 봐준다.", look: "짧게 친 흰 머리, 흰 수염, 회색 눈. 두 손이 손목까지 잿빛으로 바래 있다. 168cm", tr: ["온화하고 느긋하다. 마을 사람들 이름과 아픈 데를 다 기억한다", "차주 환자도 받지만 등록증부터 본다", "정화를 배우러 온 아이는 돌려보낸다"], q: "난 이제 늙어서. ...내 제자가 없는 게 아쉽구만.", bd: "7월 28일", img: CF("b5cab8b1-9669-4409-3e83-99b85e135b00") },
 
-  { id: "adrian", g: "ash", sec: "애쉬그레이브 가", name: "아드리안", en: "Adrian Ashgrave", tag: "나오지 않는 당주", role: "애쉬그레이브 가 당주", age: "37", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 가문과 애쉬 힐을 쥐고 있다.", look: "등까지 오는 잿빛 장발을 낮게 묶었다. 짙은 회색 눈, 눈 밑 그늘, 왼손 약지의 인장 반지. 190cm", tr: ["아버지를 일찍 잃고 어린 나이에 당주가 됐다", "애쉬 힐 밖으로 나오지 않는다", "말이 적다. 명령은 한 번만 한다"], q: "나가지 마. 오늘은.", img: CF("cae3c331-619d-4737-22ca-5d4526d6a500") },
-  { id: "kassian", g: "ash", sec: "애쉬그레이브 가", name: "카시안", en: "Kassian Ashgrave", tag: "가문의 얼굴", role: "당주의 동생", age: "28", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 가문의 장부와 방계 배치를 쥐고 있다.", look: "단정히 넘긴 백금발, 연보라 눈, 늘 웃는 입매, 흰 장갑. 183cm", tr: ["겉으론 부드럽고 공정하다", "가문 일을 형 대신 보고 있다", "부탁하는 말투로 결정을 내린다. 결정은 바뀌지 않는다"], q: "형님은 몸이 약하셔서요. 가문 일은 제가 대신 보고 있어요.", img: CF("454aa353-fa82-42fa-81c7-cfd804240f00") },
-  { id: "morgan", g: "ash", sec: "애쉬그레이브 가", name: "모건", en: "Morgan", tag: "의무를 전하는 사람", role: "애쉬그레이브 가 집사 · 방계 관리인", age: "34", ab: "없음", kind: "비능력자", abd: "방계에서 태어났지만 내림을 받지 못했다.", look: "빗어 넘긴 짙은 갈색 머리, 무테안경, 흰 장갑. 늘 가죽 장부를 든다. 185cm", tr: ["방계 차주들에게 가문의 의무를 전한다", "방계들이 가장 싫어하는 사람", "당주 형제의 명령에 이유를 묻지 않는다"], q: "방계는 가문에 빚이 있습니다. 그 빚을 갚는 방법이 의무지요.", img: CF("bf3352ef-ea19-4cd6-c18c-932c7774a100") },
+  { id: "adrian", g: "ash", sec: "애쉬그레이브 가", name: "아드리안", en: "Adrian Ashgrave", tag: "나오지 않는 당주", role: "애쉬그레이브 가 당주", age: "37", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 가문과 애쉬 힐을 쥐고 있다.", look: "등까지 오는 잿빛 장발을 낮게 묶었다. 짙은 회색 눈, 눈 밑 그늘, 왼손 약지의 인장 반지. 190cm", tr: ["아버지를 일찍 잃고 어린 나이에 당주가 됐다", "애쉬 힐 밖으로 나오지 않는다", "말이 적다. 명령은 한 번만 한다"], q: "두번 말하게 하지마.", bd: "기억하지 않는다.", img: CF("cae3c331-619d-4737-22ca-5d4526d6a500") },
+  { id: "kassian", g: "ash", sec: "애쉬그레이브 가", name: "카시안", en: "Kassian Ashgrave", tag: "가문의 얼굴", role: "당주의 동생", age: "28", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 가문의 장부와 방계 배치를 쥐고 있다.", look: "단정히 넘긴 백금발, 연보라 눈, 늘 웃는 입매, 흰 장갑. 183cm", tr: ["겉으론 부드럽고 공정하다", "가문 일을 형 대신 보고 있다", "부탁하는 말투로 결정을 내린다. 결정은 바뀌지 않는다"], q: "형은 몸이 약해서. 제가 대신 전달해줄게요.", bd: "1월 6일", img: CF("454aa353-fa82-42fa-81c7-cfd804240f00") },
+  { id: "morgan", g: "ash", sec: "애쉬그레이브 가", name: "모건", en: "Morgan", tag: "의무를 전하는 사람", role: "애쉬그레이브 가 집사 · 방계 관리인", age: "34", ab: "없음", kind: "비능력자", abd: "방계에서 태어났지만 내림을 받지 못했다.", look: "빗어 넘긴 짙은 갈색 머리, 무테안경, 흰 장갑. 늘 가죽 장부를 든다. 185cm", tr: ["방계 차주들에게 가문의 의무를 전한다", "방계들이 가장 싫어하는 사람", "당주 형제의 명령에 이유를 묻지 않는다"], q: "방계는 가문에 빚이 있습니다. 그 빚을 갚는 방법이 의무지요.", bd: "12월 30일", img: CF("bf3352ef-ea19-4cd6-c18c-932c7774a100") },
 
-  { id: "felix", g: "guild", sec: "리미션 하우스", name: "펠릭스", en: "Felix", tag: "모든 서류가 지나가는 창구", role: "리미션 하우스 등록 창구 수석 접수관", age: "29", ab: "감정사", kind: "4급 면허", abd: "길드 본관 1층 창구에서 면허와 등록, 계약 서류를 받는다.", look: "부스스한 갈색 곱슬머리, 반쯤 감긴 녹갈색 눈, 안경 줄, 팔토시. 178cm", tr: ["서류에는 엄격하고 사람에게는 느슨하다", "줄 선 사람 이름을 다 외운다", "누가 언제 무엇을 등록했는지 다 기억한다"], q: "서류는 거짓말 안 해요. 사람이 하죠.", img: CF("80305350-5a30-41c2-286d-d119e84bcf00") },
-  { id: "seohan", g: "guild", sec: "리미션 하우스", name: "위서한", en: "Wi Seo-han", tag: "몇 달 밀린 예약표", role: "리미션 하우스 1급 정화사 · 화이트 클리닉 원장", age: "41", ab: "정화사", kind: "1급 면허", abd: "능력을 거의 건드리지 않고 저주만 갈라 낸다. 리엔에서 손에 꼽는다.", look: "흰머리가 섞인 흑발을 뒤로 묶었다. 가라앉은 검은 눈, 팔꿈치까지 잿빛으로 바랜 두 팔, 흰 가운. 184cm", tr: ["완벽주의자. 친절하지 않지만 실수가 없다", "고등급 차주라도 기다리게 한다", "급한 사람은 순서를 바꿔 먼저 받는다"], q: "약해지는 게 무서우면 오지 마십시오.", img: CF("0e9ce6b7-1c84-42c1-204c-d3349ee76f00") },
-  { id: "dogyeol", g: "guild", sec: "리미션 하우스", name: "한도결", en: "Han Do-gyeol", tag: "최연소 2급", role: "리미션 하우스 2급 정화사 · 화이트 클리닉", age: "24", ab: "정화사", kind: "2급 면허", abd: "빠르고 정확하다. 남들이 하루 걸릴 일을 반나절에 끝낸다.", look: "하얗게 바랜 짧은 머리, 날카로운 금빛 눈, 잿빛 손등, 한쪽 귀에 은 귀걸이 셋. 176cm", tr: ["오만하고 솔직하다. 실력을 숨기지 않는다", "무면허 정화사를 극도로 경멸한다", "1급이 되려고 몸을 혹사한다"], q: "무면허한테 맡겼어요? 아, 그래서 이 꼴이구나.", img: CF("34bc65b9-105d-4842-8b1b-e96f046f0e00") },
-  { id: "locke", g: "guild", sec: "리미션 하우스", name: "로크", en: "Locke", tag: "서명이 비싼 사람", role: "리미션 하우스 수석 감정사", age: "46", ab: "감정사", kind: "수석", abd: "저주의 원인과 깊이를 읽는다. 등급 판정에 마지막 서명을 한다.", look: "짧게 다듬은 희끗한 금발, 웃는 눈가, 금테 단안경, 손가락마다 반지, 짙은 녹색 조끼. 180cm", tr: ["유쾌하고 교활하다", "판정을 정보처럼 사고판다", "디센트국 판정관과 늘 줄다리기를 한다"], q: "등급은 숫자가 아니라 가격표예요.", img: CF("e69f5f12-ace8-4d5e-ab7c-2e7953530f00") },
-  { id: "doha", g: "guild", sec: "리미션 하우스", name: "도하", en: "Do-ha", tag: "무면허를 쫓는 단속관", role: "리미션 하우스 감찰부 단속관 · 메리디안 분소", age: "35", ab: "완화사", kind: "2급 면허", abd: "길드의 단속 대상인 무면허 해제자를 쫓는다.", look: "짧게 깎은 검은 머리, 턱의 흉터, 무표정한 회색 눈, 하우스 은배지를 단 회색 코트. 188cm", tr: ["집요하고 규칙을 믿는다", "차주와 토벌대를 믿지 않는다", "지금은 잿빛 손의 무면허 정화사를 쫓고 있다"], q: "무면허는 해제가 아닙니다. 도둑질입니다.", img: CF("f64247d8-a59a-454f-96ef-3ff6fc765a00") },
+  { id: "felix", g: "guild", sec: "리미션 하우스", name: "펠릭스", en: "Felix", tag: "모든 서류가 지나가는 창구", role: "리미션 하우스 등록 창구 수석 접수관", age: "29", ab: "감정사", kind: "4급 면허", abd: "길드 본관 1층 창구에서 면허와 등록, 계약 서류를 받는다.", look: "부스스한 갈색 곱슬머리, 반쯤 감긴 녹갈색 눈, 안경 줄, 팔토시. 178cm", tr: ["서류에는 엄격하고 사람에게는 느슨하다", "줄 선 사람 이름을 다 외운다", "누가 언제 무엇을 등록했는지 다 기억한다"], q: "접수할거에요?", bd: "3월 15일", img: CF("80305350-5a30-41c2-286d-d119e84bcf00") },
+  { id: "seohan", g: "guild", sec: "리미션 하우스", name: "위서한", en: "Wi Seo-han", tag: "몇 달 밀린 예약표", role: "리미션 하우스 1급 정화사 · 화이트 클리닉 원장", age: "41", ab: "정화사", kind: "1급 면허", abd: "능력을 거의 건드리지 않고 저주만 갈라 낸다. 리엔에서 손에 꼽는다.", look: "흰머리가 섞인 흑발을 뒤로 묶었다. 가라앉은 검은 눈, 팔꿈치까지 잿빛으로 바랜 두 팔, 흰 가운. 184cm", tr: ["완벽주의자. 친절하지 않지만 실수가 없다", "고등급 차주라도 기다리게 한다", "급한 사람은 순서를 바꿔 먼저 받는다"], q: "무서우면 꺼지... 아니 오지 마십시오.", bd: "9월 13일", img: CF("0e9ce6b7-1c84-42c1-204c-d3349ee76f00") },
+  { id: "dogyeol", g: "guild", sec: "리미션 하우스", name: "한도결", en: "Han Do-gyeol", tag: "최연소 2급", role: "리미션 하우스 2급 정화사 · 화이트 클리닉", age: "24", ab: "정화사", kind: "2급 면허", abd: "빠르고 정확하다. 남들이 하루 걸릴 일을 반나절에 끝낸다.", look: "하얗게 바랜 짧은 머리, 날카로운 금빛 눈, 잿빛 손등, 한쪽 귀에 은 귀걸이 셋. 176cm", tr: ["오만하고 솔직하다. 실력을 숨기지 않는다", "무면허 정화사를 극도로 경멸한다", "1급이 되려고 몸을 혹사한다"], q: "무면허한테 맡겼어요? 아, 그래서 꼬라지가.(피식)", bd: "3월 17일", img: CF("34bc65b9-105d-4842-8b1b-e96f046f0e00") },
+  { id: "locke", g: "guild", sec: "리미션 하우스", name: "로크", en: "Locke", tag: "서명이 비싼 사람", role: "리미션 하우스 수석 감정사", age: "46", ab: "감정사", kind: "수석", abd: "저주의 원인과 깊이를 읽는다. 등급 판정에 마지막 서명을 한다.", look: "짧게 다듬은 희끗한 금발, 웃는 눈가, 금테 단안경, 손가락마다 반지, 짙은 녹색 조끼. 180cm", tr: ["유쾌하고 교활하다", "판정을 정보처럼 사고판다", "디센트국 판정관과 늘 줄다리기를 한다"], q: "등급은 숫자가 아니라 가격표예요.", bd: "5월 30일", img: CF("e69f5f12-ace8-4d5e-ab7c-2e7953530f00") },
+  { id: "doha", g: "guild", sec: "리미션 하우스", name: "도하", en: "Do-ha", tag: "무면허를 쫓는 단속관", role: "리미션 하우스 감찰부 단속관 · 메리디안 분소", age: "35", ab: "완화사", kind: "2급 면허", abd: "길드의 단속 대상인 무면허 해제자를 쫓는다.", look: "짧게 깎은 검은 머리, 턱의 흉터, 무표정한 회색 눈, 하우스 은배지를 단 회색 코트. 188cm", tr: ["집요하고 규칙을 믿는다", "차주와 토벌대를 믿지 않는다", "지금은 잿빛 손의 무면허 정화사를 쫓고 있다"], q: "무면허는 해제가 아닙니다. 도둑질입니다.", bd: "2월 25일", img: CF("f64247d8-a59a-454f-96ef-3ff6fc765a00") },
 
-  { id: "yurian", g: "else", sec: "그 밖", name: "유리안", en: "Yu Ri-an", tag: "유리에 기억을 담는 교수", role: "이스트리치 프리즘 캠퍼스 교수", age: "32", ab: "잔향", kind: "감지 계열", abd: "사물과 장소에 남은 기억을 읽는다. 쏟아지는 기억을 유리에 옮겨 담는다.", look: "단정한 은회색 머리, 둥근 안경, 늘 하얀 장갑. 178cm", tr: ["차분하고 친절하다", "학생들이 따른다"], q: "다이얼? 학계에선 오래된 장식 문양이라고만 부르지요.", img: CF("71181aa2-457e-4c43-ed63-dbc710e66600") },
-  { id: "asil", g: "else", sec: "그 밖", name: "아실", en: "Asil", tag: "성자의 문지기", role: "그레이스드 교단 성무관", age: "30", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 성자 접견 허가와 교단 기록, 순례자들의 소원을 쥐고 있다.", look: "어깨까지 오는 핑크색 중단발, 분홍 눈, 길고 흰 손가락. 192cm, 은빛 장식의 흰 로브", tr: ["나긋하고 평온하며 자비로워 보인다", "서두르지 않고 목소리를 높이지 않는다"], img: CF("3b8f862f-42dc-461f-5b50-df51b7869100") }
+  { id: "yurian", g: "else", sec: "그 밖", name: "유리안", en: "Yu Ri-an", tag: "유리에 기억을 담는 교수", role: "이스트리치 프리즘 캠퍼스 교수", age: "32", ab: "잔향", kind: "감지 계열", abd: "사물과 장소에 남은 기억을 읽는다. 쏟아지는 기억을 유리에 옮겨 담는다.", look: "단정한 은회색 머리, 둥근 안경, 늘 하얀 장갑. 178cm", tr: ["차분하고 친절하다", "학생들이 따른다"], q: "흠. 다이얼? ...혹시 대학원 생각 있어?", bd: "9월 1일", img: CF("71181aa2-457e-4c43-ed63-dbc710e66600") },
+  { id: "asil", g: "else", sec: "그 밖", name: "아실", en: "Asil", tag: "성자의 문지기", role: "그레이스드 교단 성무관", age: "30", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 성자 접견 허가와 교단 기록, 순례자들의 소원을 쥐고 있다.", look: "어깨까지 오는 핑크색 중단발, 분홍 눈, 길고 흰 손가락. 192cm, 은빛 장식의 흰 로브", tr: ["나긋하고 평온하며 자비로워 보인다", "서두르지 않고 목소리를 높이지 않는다"], q: "요즘 쌍둥이들 보면 재밌어요. 지루한 교단에서의 유일한 재미.", bd: "5월 22일", img: CF("3b8f862f-42dc-461f-5b50-df51b7869100") }
 ];
 const GROUPS = [["warden","워든 코어"],["hidden","숨어 사는 차주"],["guild","리미션 하우스"],["ravel","라벨"],["ash","애쉬그레이브 가"],["else","그 밖"]];
 const SEALED = [CF("2ef7fa9d-98e4-4eb0-3857-d59516b55a00"), CF("71ba6712-a963-41f5-995d-e2d323b9fb00"), CF("b8252444-a486-49bf-d104-6b7283e92600")];
 
 /* ===== 제야 (극비) ===== */
 const JEYA = [
-  { id: "eunmyeong", name: "은명", en: "Eun-myeong", tag: "차를 내오는 사람", role: "<span class='rd' style='width:4em'></span>", ab: "은총 · 독성", abd: "<span class='rd' style='width:12em'></span>", tr: ["늘 존댓말을 쓰고 목소리를 높이지 않는다", "설득할 때 차를 따라 주는 버릇이 있다"], img: CF("2b0f697a-125f-4419-7c8e-c1c794585600") },
-  { id: "jaeha", name: "재하", en: "Jae-ha", tag: "붕대 감은 잿빛 손", role: "적출사", ab: "정화사 (무면허)", abd: "빠르고 거칠게 뜯어낸다.", tr: ["말이 짧고 퉁명스럽다", "아이를 건드리는 일에는 손이 멈춘다", "<span class='rd' style='width:10em'></span>"], img: CF("f96ee0ab-2a38-4ba0-8b6d-c2d5b4cf3b00") },
-  { id: "ren", name: "렌", en: "Ren", tag: "흰 면사포의 검", role: "<span class='rd' style='width:4em'></span>의 검", ab: "삼덕", abd: "<span class='rd' style='width:10em'></span>", tr: ["<span class='rd' style='width:9em'></span>"], img: CF("b5d2f2fc-de7a-42d8-e9d9-2333153d2500") },
-  { id: "kilian", name: "킬리안", en: "Kilian", tag: "말 없는 그림자", role: "<span class='rd' style='width:4em'></span>", ab: "절영", abd: "거리를 접어 건너뛰고, 공간 자체를 베어 낸다.", tr: ["거의 말하지 않는다. 대답은 고개로 한다", "명령이 끝나고 나면 오래 손을 씻는다"], img: CF("061bc7fb-7fd2-4bd8-ecaa-6c35a0a80b00") }
+  { id: "eunmyeong", name: "은명", en: "Eun-myeong", tag: "", role: "<span class='rd' style='width:4em'></span>", ab: "은총 · 독성", abd: "<span class='rd' style='width:12em'></span>", tr: ["늘 존댓말을 쓰고 목소리를 높이지 않는다", "설득할 때 차를 따라 주는 버릇이 있다"], q: "선생님? ....너 그 사람을 아니?", bd: "1월 31일", img: CF("2b0f697a-125f-4419-7c8e-c1c794585600") },
+  { id: "jaeha", name: "재하", en: "Jae-ha", tag: "붕대 감은 잿빛 손", role: "적출사", ab: "정화사 (무면허)", abd: "빠르고 거칠게 뜯어낸다.", tr: ["말이 짧고 퉁명스럽다", "아이를 건드리는 일에는 손이 멈춘다", "<span class='rd' style='width:10em'></span>"], q: "야야. 시끄러워. 너도 뜯기고 싶어?", bd: "5월 23일", img: CF("f96ee0ab-2a38-4ba0-8b6d-c2d5b4cf3b00") },
+  { id: "ren", name: "렌", en: "Ren", tag: "흰 면사포의 검", role: "<span class='rd' style='width:4em'></span>의 검", ab: "삼덕", abd: "<span class='rd' style='width:10em'></span>", tr: ["<span class='rd' style='width:9em'></span>"], q: "은명님을 따릅니다.", bd: "기억하지 않는다. 교단에서 지워버렸다.", img: CF("b5d2f2fc-de7a-42d8-e9d9-2333153d2500") },
+  { id: "kilian", name: "킬리안", en: "Kilian", tag: "말 없는 그림자", role: "<span class='rd' style='width:4em'></span>", ab: "절영", abd: "거리를 접어 건너뛰고, 공간 자체를 베어 낸다.", tr: ["거의 말하지 않는다. 대답은 고개로 한다", "명령이 끝나고 나면 오래 손을 씻는다"], q: "...전 할 말이 없습니다.", bd: "6월 17일", img: CF("061bc7fb-7fd2-4bd8-ecaa-6c35a0a80b00") }
 ];
 
 /* ===== 흘림것 ===== */
@@ -541,7 +553,7 @@ function openSet(key, i) {
   const list = SETS[key], x = list[i];
   show(`<div class="hd"><span class="en">${x.en}</span><span class="en">${i + 1} / ${list.length}</span></div>
     <div class="tabs">${list.map((y, k) => `<button data-set="${key}" data-i="${k}" class="${k === i ? "on" : ""}">${y.t}</button>`).join("")}</div>
-    <h3>${x.t}</h3><div class="bd">${x.body}</div>`);
+    <h3>${x.t}</h3>${x.img ? `<div class="setimg"><img src="${x.img}" alt=""${OE}></div>` : ""}<div class="bd">${x.body}</div>`);
 }
 tiles("#t-rules", "rules"); tiles("#t-vessel", "vessel"); tiles("#t-pearl", "pearl"); tiles("#t-dungeon", "dungeon");
 
@@ -571,6 +583,7 @@ function profile(p, secret) {
   const img = secret ? p.img : pimg(p);
   const kv = [
     p.age ? ["나이", p.age + (/\d$/.test(p.age) ? "세" : "")] : null,
+    p.bd ? ["생일", p.bd] : null,
     ["소속", p.role],
     p.ab ? ["능력", p.ab + (p.kind ? ` · ${p.kind}` : "")] : null,
     p.abd ? ["", p.abd] : null,
@@ -597,13 +610,13 @@ function openSealed(i) {
 }
 
 /* 제야 */
-function openJeya() {
-  show(`<div class="hd"><span class="en">File No. ----</span><span class="stamp">극비</span></div>
-    <h3>출처 불명</h3><p class="sub">열람실 장부에 등록되지 않은 문서</p>
-    <div class="bd"><p>세간과 디센트국은 한 사람의 소행이라 믿는다. 이 문서는 여럿이라고 적는다. 스스로를 <b style="color:#fff">제야</b>라 부른다.</p>
-    <div class="who">${JEYA.map(j => `<button data-jeya="${j.id}"><b>${j.name}</b><span>${j.tag}</span></button>`).join("")}</div>
-    <p class="quote">목적: <span class="rd" style="width:12em"></span></p></div>`);
-}
+$("#jdoc").innerHTML = corners.replace(/<button class="x"[^>]*>.*?<\/button>/, "") + `<div class="hin">
+  <div class="hd"><span class="en">File No. ----</span><span class="stamp">극비</span></div>
+  <h3>출처 불명</h3><p class="sub">열람실 장부에 등록되지 않은 문서</p>
+  <div class="bd"><p>최근 전당주를 뺏는 사람이 있다.<br>한 사람이라고 공표하지만...<br>그 일당을 <b style="color:#fff">제야</b>(除夜)라고 부른다.</p>
+  <div class="jcast">${JEYA.map(j => `<button class="pc" data-jeya="${j.id}"><span class="ph"><i class="sil"></i>${j.img ? `<img src="${j.img}" alt="" loading="lazy"${OE}>` : ""}</span><span class="nm"><b>${j.name}</b><span>${j.tag || "&nbsp;"}</span></span></button>`).join("")}</div>
+  <p class="quote">목적: <span class="rd" style="width:12em"></span></p></div>
+</div>`;
 
 /* 흘림것 */
 const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -735,7 +748,6 @@ document.addEventListener("click", e => {
   else if (d.jeya) profile(JEYA.find(j => j.id === d.jeya), true);
   else if (d.spill) openSpill(d.spill);
   else if (d.region) openRegion(d.region);
-  else if (d.act === "jeya") openJeya();
   else if (d.pl) {
     holo.querySelectorAll(".mn").forEach(m => m.classList.toggle("on", m === t));
     const row = holo.querySelector(`[data-row="${d.pl}"]`);
