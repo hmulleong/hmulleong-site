@@ -94,7 +94,7 @@ section{padding:68px 0;border-bottom:1px solid var(--ln);scroll-margin-top:54px}
 .card{display:block;width:100%;border:1px solid #2e2e2e;transition:border-color .2s}
 .card:hover{border-color:var(--y)}
 .plate{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#0b0b0b;border-bottom:1px solid #2e2e2e;overflow:hidden}
-.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .plate .none{color:#444}
 .plate .no{position:absolute;left:8px;top:6px;color:#666}
 .card .nm{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 10px 12px}
@@ -172,6 +172,8 @@ footer .mir{display:inline-block;margin-left:14px;transform:scaleX(-1);color:#15
 .holo .row{display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px}
 .holo .pl{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,226,130,.45);background:rgba(0,0,0,.35);color:rgba(255,226,130,.6)}
 .holo .pl.tall{aspect-ratio:3/4}
+.holo .pl.nat{aspect-ratio:auto;align-self:start}
+.holo .pl.nat img{position:static;display:block;width:100%;height:auto}
 .holo .pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .holo .pl .sil{background:radial-gradient(circle at 50% 24%,rgba(0,0,0,.55) 0 19%,transparent 20%),radial-gradient(ellipse 50% 50% at 50% 100%,rgba(0,0,0,.55) 98%,transparent 100%)}
 .holo .lnk{color:var(--y);text-decoration:underline;text-underline-offset:3px}
@@ -343,7 +345,33 @@ footer .mir{display:inline-block;margin-left:14px;transform:scaleX(-1);color:#15
 const IMG = {
   map: { world: "", meridian: "", north: "", overdue: "", ashfield: "", west: "", east: "", lowwater: "", sea: "" },
   sticker: {},   /* 권역·구역 스티커: { meridian: "주소", ledger: "주소" } */
-  spill: {},     /* 흘림것 도판: { "T-004": "주소" } */
+  spill: {
+    "A-001": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/ff12c89f-7fdc-4a31-8dfe-e35e53f99600/public",
+    "A-002": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/c252be9a-7ed9-4961-9033-9a7b1d781100/public",
+    "A-003": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/8e2b1bc6-747e-40c1-49a0-4700f829ff00/public",
+    "H-001": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/1a157165-9fd2-4771-b9e8-8938b15ce900/public",
+    "H-002": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/a23125ef-e46e-4dd8-01ad-af4b4f1adc00/public",
+    "H-003": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/50fb2320-86e7-4c60-447d-ba96bbadbc00/public",
+    "H-004": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/32cf3303-561b-4c2d-e539-83ce3e5d5e00/public",
+    "H-005": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/8fe8fd6e-c9bc-45e5-9d00-98fb1b524d00/public",
+    "H-006": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/c105c412-bb3f-4f0c-63a9-14dcbc258700/public",
+    "J-001": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/d56d05dd-16cd-46e2-8449-9f0bd4a90f00/public",
+    "J-002": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/a066f075-efd4-4049-7826-80b9474ee100/public",
+    "J-003": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/3aa711f6-23cd-4e46-dc17-3ff8036a7900/public",
+    "J-004": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/48f52cd3-8edb-4f88-a5e6-b2dc1d0c0700/public",
+    "S-001": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/9f855585-768e-485b-772d-d52390806b00/public",
+    "S-002": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/57fcb1fc-f6b1-4120-2b20-487151c74c00/public",
+    "S-004": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/d2ead79f-bf8c-4e9c-809b-a88bbdf01000/public",
+    "S-005": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/33a6eaf2-940a-4c8d-c5d0-6594011e1900/public",
+    "S-007": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/d7439500-2592-4b64-ee9e-cdfc61d87000/public",
+    "T-001": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/64dcdc8f-e57c-4476-7f54-0db0d5e6e900/public",
+    "T-002": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/bf52bc56-9622-419e-ace0-de4b38b62300/public",
+    "T-003": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/57e01d26-4fa5-4d65-bd05-14a8eec0d500/public",
+    "T-004": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/1ff30ece-13a7-4d17-2089-c60c427d1800/public",
+    "T-005": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/0e354251-e6f1-4ded-316d-d83baea9c300/public",
+    "T-006": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/1abc2d81-8458-4a56-3661-c2940af5d400/public",
+    "T-008": "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/e854a095-eafd-4e37-58ce-ca2e6996ca00/public"
+  },
   people: {}     /* 인물 사진을 바꿀 때: { seolon: "주소" } (아래 PEOPLE의 img보다 먼저) */
 };
 const OE = ' onerror="this.remove()"';
@@ -418,8 +446,8 @@ const PEOPLE = [
   { id: "locke", g: "guild", sec: "리미션 하우스", name: "로크", en: "Locke", tag: "서명이 비싼 사람", role: "리미션 하우스 수석 감정사", age: "46", ab: "감정사", kind: "수석", abd: "저주의 원인과 깊이를 읽는다. 등급 판정에 마지막 서명을 한다.", look: "짧게 다듬은 희끗한 금발, 웃는 눈가, 금테 단안경, 손가락마다 반지, 짙은 녹색 조끼. 180cm", tr: ["유쾌하고 교활하다", "판정을 정보처럼 사고판다", "디센트국 판정관과 늘 줄다리기를 한다"], q: "등급은 숫자가 아니라 가격표예요.", img: CF("e69f5f12-ace8-4d5e-ab7c-2e7953530f00") },
   { id: "doha", g: "guild", sec: "리미션 하우스", name: "도하", en: "Do-ha", tag: "무면허를 쫓는 단속관", role: "리미션 하우스 감찰부 단속관 · 메리디안 분소", age: "35", ab: "완화사", kind: "2급 면허", abd: "길드의 단속 대상인 무면허 해제자를 쫓는다.", look: "짧게 깎은 검은 머리, 턱의 흉터, 무표정한 회색 눈, 하우스 은배지를 단 회색 코트. 188cm", tr: ["집요하고 규칙을 믿는다", "차주와 토벌대를 믿지 않는다", "지금은 잿빛 손의 무면허 정화사를 쫓고 있다"], q: "무면허는 해제가 아닙니다. 도둑질입니다.", img: CF("f64247d8-a59a-454f-96ef-3ff6fc765a00") },
 
-  { id: "yurian", g: "else", sec: "그 밖", name: "유리안", en: "Yu Ri-an", tag: "유리에 기억을 담는 교수", role: "이스트리치 프리즘 캠퍼스 교수", age: "32", ab: "잔향", kind: "감지 계열", abd: "사물과 장소에 남은 기억을 읽는다. 쏟아지는 기억을 유리에 옮겨 담는다.", look: "단정한 은회색 머리, 둥근 안경, 늘 하얀 장갑. 178cm", tr: ["차분하고 친절하다", "학생들이 따른다"], q: "다이얼? 학계에선 오래된 장식 문양이라고만 부르지요.", img: "" },
-  { id: "asil", g: "else", sec: "그 밖", name: "아실", en: "Asil", tag: "성자의 문지기", role: "그레이스드 교단 성무관", age: "30", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 성자 접견 허가와 교단 기록, 순례자들의 소원을 쥐고 있다.", look: "어깨까지 오는 핑크색 중단발, 분홍 눈, 길고 흰 손가락. 192cm, 은빛 장식의 흰 로브", tr: ["나긋하고 평온하며 자비로워 보인다", "서두르지 않고 목소리를 높이지 않는다"], img: "" }
+  { id: "yurian", g: "else", sec: "그 밖", name: "유리안", en: "Yu Ri-an", tag: "유리에 기억을 담는 교수", role: "이스트리치 프리즘 캠퍼스 교수", age: "32", ab: "잔향", kind: "감지 계열", abd: "사물과 장소에 남은 기억을 읽는다. 쏟아지는 기억을 유리에 옮겨 담는다.", look: "단정한 은회색 머리, 둥근 안경, 늘 하얀 장갑. 178cm", tr: ["차분하고 친절하다", "학생들이 따른다"], q: "다이얼? 학계에선 오래된 장식 문양이라고만 부르지요.", img: CF("71181aa2-457e-4c43-ed63-dbc710e66600") },
+  { id: "asil", g: "else", sec: "그 밖", name: "아실", en: "Asil", tag: "성자의 문지기", role: "그레이스드 교단 성무관", age: "30", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 성자 접견 허가와 교단 기록, 순례자들의 소원을 쥐고 있다.", look: "어깨까지 오는 핑크색 중단발, 분홍 눈, 길고 흰 손가락. 192cm, 은빛 장식의 흰 로브", tr: ["나긋하고 평온하며 자비로워 보인다", "서두르지 않고 목소리를 높이지 않는다"], img: CF("3b8f862f-42dc-461f-5b50-df51b7869100") }
 ];
 const GROUPS = [["warden","워든 코어"],["hidden","숨어 사는 차주"],["guild","리미션 하우스"],["ravel","라벨"],["ash","애쉬그레이브 가"],["else","그 밖"]];
 const SEALED = [CF("2ef7fa9d-98e4-4eb0-3857-d59516b55a00"), CF("71ba6712-a963-41f5-995d-e2d323b9fb00"), CF("b8252444-a486-49bf-d104-6b7283e92600")];
@@ -604,16 +632,17 @@ function openSpill(key) {
   const m = SPILL.find(x => x.no === key || x.name === key);
   if (!m) return;
   if (m.lock) {
+    const lbody = `<h3>${m.name}</h3><p class="sub">${GRADES[m.g - 1]}급 · 기록 없음</p>
+      <div class="bd"><p><span class="rd" style="width:100%"></span></p><p><span class="rd" style="width:72%"></span>${m.frag ? `<span class="frag">${m.frag}</span>` : ""}</p><p>이 등급의 기록은 열람 등급이 부족하다.</p></div>`;
     show(`<div class="hd"><span class="en">Record ${m.no}</span><span class="stamp">열람 제한</span></div>
-      <h3>${m.name}</h3><p class="sub">${GRADES[m.g - 1]}급 · 기록 없음</p>
-      <div class="bd"><p><span class="rd" style="width:100%"></span></p><p><span class="rd" style="width:72%"></span>${m.frag ? `<span class="frag">${m.frag}</span>` : ""}</p><p>이 등급의 기록은 열람 등급이 부족하다.</p></div>`);
+      ${IMG.spill[m.no] ? `<div class="bd row"><div class="pl nat"><img src="${IMG.spill[m.no]}" alt=""${OE}></div><div>${lbody}</div></div>` : lbody}`);
     return;
   }
   const link = n => `<button class="lnk" data-spill="${n}">${n}</button>`;
   const line = m.next ? `${m.name} → ${link(m.next)}` : m.prev ? `${link(m.prev)} → ${m.name}` : "";
   show(`<div class="hd"><span class="en">Record ${m.no}</span><span class="en">Tier ${["I","II","III","IV","V"][m.g - 1]}</span></div>
     <div class="bd row">
-      <div class="pl"><span class="en">No plate</span>${IMG.spill[m.no] ? `<img src="${IMG.spill[m.no]}" alt=""${OE}>` : ""}</div>
+      ${IMG.spill[m.no] ? `<div class="pl nat"><img src="${IMG.spill[m.no]}" alt=""${OE}></div>` : `<div class="pl"><span class="en">No plate</span></div>`}
       <div><h3>${m.name}</h3><p class="sub">${GRADES[m.g - 1]}급 · ${m.where}</p>
         <dl class="kv"><dt>생김새</dt><dd>${m.look}</dd><dt>습성</dt><dd>${m.habit}</dd><dt>대처</dt><dd>${m.deal}</dd><dt>이자석</dt><dd>${m.stone}</dd>${line ? `<dt>계보</dt><dd>${line}</dd>` : ""}</dl>
       </div>
