@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디센트국 공공 기록 열람실 · 리엔</title>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5/index.css');
+:root{--bg:#000;--tx:#f2f2f2;--mu:#8a8a8a;--ln:#262626;--y:#ffd75a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{font-family:'Pretendard','Noto Sans CJK KR',system-ui,sans-serif;font-size:15px;line-height:1.75;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+.en{font-family:'Silkscreen','Courier New',monospace;letter-spacing:.12em;font-size:11px;text-transform:uppercase}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+
+.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.92);border-bottom:1px solid var(--ln)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:54px}
+.top .en{flex:none;color:var(--mu)}
+.nav{display:flex;gap:18px;font-size:13px;color:var(--mu);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;color:inherit;text-decoration:none}
+.nav a:hover{color:var(--tx)}
+
+.hero{padding:96px 0 72px;border-bottom:1px solid var(--ln)}
+.hero .en{color:var(--y)}
+.hero h1{margin:10px 0 22px;font-size:36px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.hero .open p{margin:0;color:#cfcfcf}
+.hero .open p.gap{margin-top:14px}
+.hero .open em{font-style:normal;color:var(--y)}
+.dial{display:inline-flex;align-items:baseline;gap:10px;margin-top:30px;padding:10px 16px;border:1px solid #333}
+.dial b{font-family:'Silkscreen',monospace;font-weight:400;font-size:20px}
+.dial span{font-size:12px;color:var(--mu)}
+
+section{padding:68px 0;border-bottom:1px solid var(--ln);scroll-margin-top:54px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.sh h2{margin:0;font-size:21px;font-weight:700}
+.sh .en{flex:none;color:var(--mu)}
+.lead{margin:0 0 24px;color:var(--mu);font-size:14px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{display:block;width:100%;padding:18px 18px 16px;border:1px solid #363636;transition:border-color .2s,background .2s}
+.tile:hover{border-color:var(--y);background:rgba(255,215,90,.04)}
+.tile b{display:block;font-size:17px;font-weight:700}
+.tile .en{display:block;margin-top:2px;color:var(--mu)}
+.tile p{margin:12px 0 0;font-size:13px;color:#a9a9a9;line-height:1.6}
+.tile.secret{border-style:dashed}
+.tagx{display:inline-block;margin-left:6px;padding:0 6px;font-size:10px;font-weight:700;color:#000;background:var(--y);vertical-align:2px}
+
+.mapbox{position:relative;width:100%;max-width:640px;aspect-ratio:1/1;margin:0 auto;border:1px solid #333;background-color:#050505;
+  background-image:linear-gradient(#141414 1px,transparent 1px),linear-gradient(90deg,#141414 1px,transparent 1px);background-size:5% 5%;overflow:hidden}
+.mapbox .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox line{stroke:#3a3a3a;stroke-width:.35;stroke-dasharray:1 1}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+.node .pin{display:block;width:12px;height:12px;border:1px solid var(--tx);background:#000;transform:rotate(45deg);transition:background .2s,border-color .2s}
+.node .st{display:block;width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
+.node b{font-size:12px;font-weight:600;white-space:nowrap;padding:0 4px;background:rgba(0,0,0,.7)}
+.node:hover .pin{background:var(--y);border-color:var(--y)}
+.node:hover b{color:var(--y)}
+.node.locked .pin{border-color:#555;border-style:dashed}
+.node.locked b{color:#555}
+
+.grp{display:flex;align-items:center;gap:12px;margin:30px 0 14px;font-size:12px;letter-spacing:.2em;color:var(--mu)}
+.grp:after{content:"";flex:1;height:1px;background:var(--ln)}
+.grp:first-of-type{margin-top:0}
+.cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pc{display:block;width:100%;border:1px solid #2e2e2e;transition:border-color .2s}
+.pc:hover{border-color:var(--y)}
+.pc .ph{position:relative;display:block;aspect-ratio:3/4;background:#0b0b0b;overflow:hidden;border-bottom:1px solid #2e2e2e}
+.pc .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.sil{position:absolute;left:50%;bottom:-4%;width:66%;height:82%;margin-left:-33%;background:radial-gradient(circle at 50% 24%,#1d1d1d 0 19%,transparent 20%),radial-gradient(ellipse 50% 50% at 50% 100%,#1d1d1d 98%,transparent 100%)}
+.pc .nm{display:block;padding:8px 10px 10px}
+.pc .nm b{display:block;font-size:14px;font-weight:700}
+.pc .nm span{display:block;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc.sealed .nm b{width:56px;height:14px;margin:3px 0;background:repeating-conic-gradient(#3a3a3a 0 25%,#151515 0 50%) 0 0/7px 7px}
+
+.search{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.search input{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;color:var(--tx);background:#0a0a0a;border:1px solid #3a3a3a;outline:none}
+.search input:focus{border-color:var(--y)}
+.search .count{flex:none;color:var(--mu);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.chip{padding:4px 12px;font-size:12px;color:var(--mu);border:1px solid #333}
+.chip.on{color:#000;background:var(--tx);border-color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{display:block;width:100%;border:1px solid #2e2e2e;transition:border-color .2s}
+.card:hover{border-color:var(--y)}
+.plate{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#0b0b0b;border-bottom:1px solid #2e2e2e;overflow:hidden}
+.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.plate .none{color:#444}
+.plate .no{position:absolute;left:8px;top:6px;color:#666}
+.card .nm{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 10px 12px}
+.card .nm b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr{flex:none;font-size:11px;padding:0 6px;border:1px solid #555;color:#bbb}
+.gr.g2{border-color:#888;color:#ddd}.gr.g3{border-color:var(--tx);color:var(--tx)}
+.gr.g4{background:var(--tx);color:#000;border-color:var(--tx)}.gr.g5{background:var(--y);color:#000;border-color:var(--y)}
+.card.lock .nm b{color:#666}
+.empty{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--mu);font-size:14px}
+
+.seal{max-width:560px}
+.seal .ins{margin:0 0 18px;font-size:19px;line-height:1.7;color:#ddd;font-family:'Times New Roman',serif;font-style:italic}
+.seal .tr{margin:-8px 0 22px;font-size:13px;color:var(--mu)}
+.hints{margin:0 0 20px;padding:0;list-style:none;border-top:1px solid var(--ln)}
+.hints li{padding:10px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.hints li b{display:inline-block;width:28px;color:var(--y);font-family:'Silkscreen',monospace;font-weight:400;font-size:12px}
+.hints li.off{color:#444}
+.btn{display:inline-block;padding:8px 16px;font-size:13px;border:1px solid #444}
+.btn:hover{border-color:var(--y);color:var(--y)}
+.btn.y{color:#000;background:var(--y);border-color:var(--y)}
+.carve{display:flex;gap:10px;margin-top:22px}
+.carve input{flex:1;min-width:0;height:44px;padding:0 14px;font:inherit;letter-spacing:.12em;color:var(--tx);background:#0a0a0a;border:1px solid #3a3a3a;outline:none}
+.carve input:focus{border-color:var(--y)}
+.msg{min-height:24px;margin-top:10px;font-size:13px;color:var(--mu)}
+.msg.ok{color:var(--y)}
+
+footer{padding:44px 0 70px;color:#555;font-size:12px}
+footer .mir{display:inline-block;margin-left:14px;transform:scaleX(-1);color:#151515;font-family:'Silkscreen',monospace;letter-spacing:.2em}
+.rg{margin-top:26px}
+.rg h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:16px;font-weight:700}
+.rg h3 .en{font-family:'Silkscreen',monospace;font-weight:400;font-size:11px;letter-spacing:.12em;color:var(--y)}
+.rt{border-top:1px solid var(--ln)}
+.rt:last-child{border-bottom:1px solid var(--ln)}
+.rt summary{display:flex;align-items:baseline;gap:12px;padding:13px 2px;cursor:pointer;list-style:none}
+.rt summary::-webkit-details-marker{display:none}
+.rt summary b{flex:none;width:56px;font-size:13px;color:var(--y)}
+.rt summary .who{font-size:15px;font-weight:700}
+.rt summary .where{margin-left:auto;font-size:12px;color:var(--mu)}
+.rt summary:after{content:"+";flex:none;width:14px;text-align:right;color:var(--y)}
+.rt[open] summary:after{content:"−"}
+.rt .kw{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 6px 68px}
+.rt .kw span{padding:4px 11px;font-size:13px;border:1px solid rgba(255,215,90,.45);color:#f6e7b0;background:rgba(255,215,90,.04)}
+.rt .rnote{margin:4px 0 14px;padding-left:70px;font-size:12px;color:var(--mu)}
+.rt[open] .kw{padding-bottom:14px}
+.rt[open] .rnote{margin-top:-6px}
+.rend{margin:30px 0 0;font-size:14px;color:var(--mu)}
+@media (max-width:560px){.rt summary{flex-wrap:wrap;gap:4px 10px}.rt summary b{width:auto}.rt summary .where{margin-left:0;flex-basis:100%;order:3}.rt summary:after{order:2;margin-left:auto}.rt .kw,.rt .rnote{padding-left:2px}}
+.frag{margin-left:6px;font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:.3em;color:rgba(255,226,130,.17)}
+
+.ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.74)}
+.ov.on{display:flex}
+.holo{position:relative;width:100%;max-width:600px;overflow:hidden;color:#fff8e2;
+  background:linear-gradient(160deg,rgba(255,226,120,.24) 0%,rgba(255,196,64,.10) 45%,rgba(255,170,30,.05) 70%,rgba(255,226,120,.18) 100%);
+  border:1px solid rgba(255,226,130,.6);box-shadow:0 0 36px rgba(255,200,70,.22),inset 0 0 48px rgba(255,210,90,.10);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:holoIn .55s ease-out both}
+.hin{position:relative;z-index:1;max-height:86vh;overflow:auto;padding:26px 28px 28px;scrollbar-width:thin;scrollbar-color:rgba(255,215,90,.4) transparent}
+.holo:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,236,160,.07) 0 1px,transparent 1px 3px)}
+.holo:after{content:"";position:absolute;left:0;right:0;top:0;height:40%;pointer-events:none;background:linear-gradient(180deg,rgba(255,240,180,.10),transparent);animation:sweep 4s linear infinite}
+.cn{position:absolute;z-index:2;width:12px;height:12px;border-color:var(--y);border-style:solid;border-width:0}
+.cn.a{left:0;top:0;border-left-width:2px;border-top-width:2px}.cn.b{right:0;top:0;border-right-width:2px;border-top-width:2px}
+.cn.c{left:0;bottom:0;border-left-width:2px;border-bottom-width:2px}.cn.d{right:0;bottom:0;border-right-width:2px;border-bottom-width:2px}
+@keyframes holoIn{0%{opacity:0;transform:scaleY(.02)}35%{opacity:1;transform:scaleY(1.03)}48%{opacity:.45}60%{opacity:1;transform:none}76%{opacity:.8}100%{opacity:1}}
+@keyframes sweep{0%{transform:translateY(-100%)}100%{transform:translateY(260%)}}
+.holo .x{position:absolute;right:14px;top:10px;z-index:3;font-size:22px;line-height:1;color:var(--y)}
+.holo .hd{position:relative;z-index:1;margin-right:26px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:10px;margin-bottom:16px;border-bottom:1px solid rgba(255,226,130,.35)}
+.holo .hd .en{color:var(--y)}
+.holo h3{position:relative;z-index:1;margin:0 0 4px;font-size:24px;font-weight:700;color:#fff}
+.holo h3 small{margin-left:8px;font-size:11px;font-weight:400;color:rgba(255,236,180,.7);font-family:'Silkscreen',monospace;letter-spacing:.12em;text-transform:uppercase}
+.holo .sub{position:relative;z-index:1;margin:0 0 16px;font-size:13px;color:rgba(255,236,180,.78)}
+.holo .bd{position:relative;z-index:1}
+.holo p{margin:0 0 8px;font-size:14px}
+.holo .kv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+.holo .kv dt{color:var(--y);font-size:12px;padding-top:2px}
+.holo .kv dd{margin:0}
+.holo .row{display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px}
+.holo .pl{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,226,130,.45);background:rgba(0,0,0,.35);color:rgba(255,226,130,.6)}
+.holo .pl.tall{aspect-ratio:3/4}
+.holo .pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.holo .pl .sil{background:radial-gradient(circle at 50% 24%,rgba(0,0,0,.55) 0 19%,transparent 20%),radial-gradient(ellipse 50% 50% at 50% 100%,rgba(0,0,0,.55) 98%,transparent 100%)}
+.holo .lnk{color:var(--y);text-decoration:underline;text-underline-offset:3px}
+.holo .quote{margin-top:14px;padding-top:10px;border-top:1px dashed rgba(255,226,130,.35);font-size:13px;color:rgba(255,240,200,.85)}
+.holo ul.tr{margin:4px 0 0;padding:0;list-style:none}
+.holo ul.tr li{position:relative;padding-left:14px;font-size:14px}
+.holo ul.tr li:before{content:"";position:absolute;left:2px;top:.75em;width:5px;height:5px;background:var(--y)}
+.holo .tabs{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.holo .tabs button{padding:4px 12px;font-size:12px;border:1px solid rgba(255,226,130,.45);color:rgba(255,236,180,.8)}
+.holo .tabs button.on{background:var(--y);color:#000;border-color:var(--y)}
+.holo details{border-top:1px solid rgba(255,226,130,.25);padding:8px 0}
+.holo summary{cursor:pointer;list-style:none;font-size:14px;color:#fff}
+.holo summary::-webkit-details-marker{display:none}
+.holo summary:before{content:"+ ";color:var(--y)}
+.holo details[open] summary:before{content:"− "}
+.holo details p,.holo details li{font-size:13px;color:rgba(255,244,214,.88)}
+.holo details p{margin:6px 0 0}
+.holo table{width:100%;border-collapse:collapse;font-size:13px}
+.holo th,.holo td{padding:6px 6px;border-bottom:1px solid rgba(255,226,130,.2);text-align:left;vertical-align:top}
+.holo th{color:var(--y);font-weight:400;font-size:12px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.steps span{padding:3px 10px;font-size:13px;border:1px solid rgba(255,226,130,.45)}
+.steps span:last-child{background:var(--y);color:#000;border-color:var(--y)}
+.chipl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chipl button{padding:2px 10px;font-size:12px;border:1px solid rgba(255,226,130,.45);color:#fff}
+.chipl button:hover{background:var(--y);color:#000}
+.rd{display:inline-block;height:1em;vertical-align:-.12em;background:rgba(0,0,0,.85);border:1px solid rgba(255,226,130,.25)}
+.stamp{display:inline-block;padding:0 8px;border:2px solid var(--y);color:var(--y);font-size:12px;font-weight:700;letter-spacing:.2em}
+.mini{position:relative;width:100%;aspect-ratio:1/.8;margin:4px 0 14px;border:1px solid rgba(255,226,130,.35);background-color:rgba(0,0,0,.35);
+  background-image:linear-gradient(rgba(255,226,130,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,226,130,.07) 1px,transparent 1px);background-size:10% 12.5%;overflow:hidden}
+.mini .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.mini line{stroke:rgba(255,226,130,.35);stroke-width:.4}
+.mini .mn{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px}
+.mini .mn i{display:block;width:9px;height:9px;border:1px solid var(--y);background:rgba(0,0,0,.6);transform:rotate(45deg)}
+.mini .mn img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+.mini .mn b{font-size:11px;font-weight:600;white-space:nowrap;padding:0 3px;background:rgba(0,0,0,.55);color:#fff}
+.mini .mn.on i{background:var(--y)}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.who button{padding:10px 12px;border:1px solid rgba(255,226,130,.35);background:rgba(0,0,0,.25)}
+.who button:hover{border-color:var(--y)}
+.who b{display:block;font-size:15px;color:#fff}
+.who span{font-size:12px;color:rgba(255,236,180,.75)}
+
+@media (max-width:760px){
+  .cast{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  .top .en{display:none}
+  .hero{padding:64px 0 52px}.hero h1{font-size:27px}
+  .cast,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hin{padding:22px 18px 22px}
+  .holo .row{grid-template-columns:1fr}
+  .holo .pl{max-width:170px}
+  .node b{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <span class="en">Descent Bureau · Public Records</span>
+  <nav class="nav"><a href="#rules">기초</a><a href="#map">지도</a><a href="#hands">세력</a><a href="#faces">인물</a><a href="#bestiary">흘림것</a><a href="#dungeon">던전</a><a href="#files">기록</a><a href="#seal">인장</a><a href="#route">히든</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="en">Lien · Reading Room</span>
+  <h1>디센트국 공공 기록 열람실</h1>
+  <div class="open">
+    <p>리엔의 어떤 사람들은 하늘에서 힘을 받는다.</p>
+    <p>이 나라는 그것을 '<em>내림</em>'이라 부른다.</p>
+    <p class="gap">내림은 선물이 아니라 빌린 것이었다.</p>
+    <p>쓸수록 이자가 붙고, 갚지 못한 이자는 <em>저주</em>가 되어 몸에 남는다.</p>
+    <p class="gap">힘을 빌린 사람은 <em>차주</em>, 그 저주를 풀어 주는 사람은 <em>해제자</em>라 불린다.</p>
+  </div>
+  <div class="dial"><b>VI / XII</b><span>다이얼 현황</span></div>
+</div></div>
+
+<section id="rules"><div class="wrap">
+  <div class="sh"><h2>리엔의 셈</h2><span class="en">Ledger of Lien</span></div>
+  <p class="lead">누르면 열람 창이 뜬다.</p>
+  <div class="tiles" id="t-rules"></div>
+  <div class="grp">빌린 힘을 담는 그릇</div>
+  <div class="tiles" id="t-vessel"></div>
+  <div class="grp">구슬과 추</div>
+  <div class="tiles" id="t-pearl"></div>
+</div></section>
+
+<section id="map"><div class="wrap">
+  <div class="sh"><h2>리엔 측량도</h2><span class="en">Survey Map</span></div>
+  <p class="lead">권역을 누르면 그 안의 구역과 가는 길이 뜬다.</p>
+  <div class="mapbox" id="world"></div>
+</div></section>
+
+<section id="hands"><div class="wrap">
+  <div class="sh"><h2>이 나라를 쥔 손들</h2><span class="en">Hands</span></div>
+  <p class="lead">기관과 가문, 그리고 마을.</p>
+  <div class="tiles" id="t-hands"></div>
+</div></section>
+
+<section id="faces"><div class="wrap">
+  <div class="sh"><h2>인물 기록</h2><span class="en">Faces</span></div>
+  <p class="lead">얼굴을 누르면 기록이 뜬다.</p>
+  <div id="cast"></div>
+</div></section>
+
+<section id="bestiary"><div class="wrap">
+  <div class="sh"><h2>흘림것 판정 기록부</h2><span class="en">Bestiary</span></div>
+  <p class="lead">저주가 흘러넘쳐 생긴 이형의 것들. 이름, 초성, 출몰 장소로 찾는다.</p>
+  <div class="search"><input id="q" type="text" placeholder="이름콩, ㅇㄹㅋ, 미납지" autocomplete="off"><span class="count" id="cnt"></span></div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="dungeon"><div class="wrap">
+  <div class="sh"><h2>던전과 이자석</h2><span class="en">Pits and Stones</span></div>
+  <p class="lead">흘림것이 쏟아지기 전에 누군가 들어가 닫아야 한다.</p>
+  <div class="tiles" id="t-dungeon"></div>
+</div></section>
+
+<section id="files"><div class="wrap">
+  <div class="sh"><h2>분류 외 문서</h2><span class="en">Unfiled</span></div>
+  <p class="lead">열람실 장부에 없는 문서가 한 부 끼워져 있었다.</p>
+  <div class="tiles"><button class="tile secret" data-act="jeya"><b>출처 불명 <span class="tagx">극비</span></b><span class="en">File No. ----</span><p>누가 넣어 두었는지 기록되지 않았다.</p></button></div>
+</div></section>
+
+<section id="seal"><div class="wrap">
+  <div class="sh"><h2>인장 앞에서</h2><span class="en">The Seal</span></div>
+  <div class="seal">
+    <p class="ins">Неразумное чадо,<br>промысла ниспосланія<br>не вѣдающее.</p>
+    <p class="tr">내림의 안배도 모르는 철없는 아이야.</p>
+    <ul class="hints" id="hints"></ul>
+    <button class="btn" id="hintBtn">다음 단서 열람</button>
+    <div class="carve"><input id="sealIn" type="text" placeholder="인장에 새길 말" autocomplete="off"><button class="btn y" id="sealBtn">새긴다</button></div>
+    <div class="msg" id="sealMsg"></div>
+  </div>
+</div></section>
+
+<section id="route"><div class="wrap">
+  <div class="sh"><h2>히든 올라가는 법</h2><span class="en">Hidden Route</span></div>
+  <p class="lead">상태창의 봉인된 기록 두 개를 열면 된다. 기록마다 루트 하나만 밟아도 열린다.</p>
+  <div class="rg">
+    <h3><span class="en">Record I</span>열두 번째 칸</h3>
+    <details class="rt"><summary><b>루트 1</b><span class="who">유리안</span><span class="where">이스트리치 · 프리즘 캠퍼스</span></summary><div class="kw"><span>깨진 유리</span><span>흩어진 조각</span><span>기억</span><span>마지막 한 조각까지</span></div></details>
+    <details class="rt"><summary><b>루트 2</b><span class="who">아드리안</span><span class="where">메리디안 · 애쉬 힐</span></summary><div class="kw"><span>당주의 서재</span><span>혼자 읽는 기록</span><span>다이얼</span><span>대대로 내려온 것</span></div></details>
+    <details class="rt"><summary><b>루트 3</b><span class="who">무너진 마을</span><span class="where">오버듀</span></summary><div class="kw"><span>바닥의 문양</span><span>톱니</span><span>빠진 이 하나</span><span>그 자리와 이어진 사람</span></div></details>
+    <details class="rt"><summary><b>루트 4</b><span class="who">은명</span><span class="where">제야</span></summary><div class="kw"><span>멈춘 시계</span><span>열두 번 치는 종</span><span>그의 입으로</span></div></details>
+  </div>
+  <div class="rg">
+    <h3><span class="en">Record II</span>이자로 내준 땅</h3>
+    <details class="rt"><summary><b>루트 1</b><span class="who">은명</span><span class="where">제야</span></summary><div class="kw"><span>믿음</span><span>단둘이</span><span>무너진 마을</span><span>털어놓는 밤</span></div></details>
+    <details class="rt"><summary><b>루트 2</b><span class="who">오필 선생</span><span class="where">메리디안 · 라벨</span></summary><div class="kw"><span>옛 제자</span><span>고백</span><span>그 마을에 남은 기록</span></div><p class="rnote">고백과 기록, 둘 다 손에 넣어야 한다.</p></details>
+  </div>
+  <p class="rend">두 기록이 모두 열리면, 상태창에 세 번째 칸이 새겨진다.</p>
+</div></section>
+
+<footer><div class="wrap"><span class="en">Lien</span> · made by 흐물렁<span class="mir">REDDITVR</span></div></footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="holo" id="holo"></div></div>
+
+<script>
+/* ============================================================
+   이미지 넣는 곳 (주소만 넣으면 카드·지도·열람 창에 뜬다)
+   ============================================================ */
+const IMG = {
+  map: { world: "", meridian: "", north: "", overdue: "", ashfield: "", west: "", east: "", lowwater: "", sea: "" },
+  sticker: {},   /* 권역·구역 스티커: { meridian: "주소", ledger: "주소" } */
+  spill: {},     /* 흘림것 도판: { "T-004": "주소" } */
+  people: {}     /* 인물 사진을 바꿀 때: { seolon: "주소" } (아래 PEOPLE의 img보다 먼저) */
+};
+const OE = ' onerror="this.remove()"';
+const CF = id => "https://imagedelivery.net/NnTkMuHVHP1iE5JXsMiWHw/" + id + "/public";
+
+/* ===== 리엔의 셈 · 그릇 · 구슬 ===== */
+const SETS = {
+  rules: [
+    { t: "내림", en: "Descent", tip: "하늘에서 빌린 힘", body: `<p>리엔의 어떤 사람들은 하늘에서 힘을 받는다. 이 나라는 그것을 내림이라 부른다.</p><p>원해서 받은 것이 아니다. 누가 내려 주는지는 아무도 모른다.</p>` },
+    { t: "저주", en: "Interest", tip: "빌린 힘에 붙는 이자", body: `<p>빌린 힘에는 반드시 값이 붙는다. 그 값이 저주다.</p><p>저주가 깊을수록 능력이 강하고, 저주를 덜어 내면 능력도 함께 약해질 수 있다.</p><details><summary>거울상의 법칙</summary><p>저주는 능력의 반대편을 가져간다. 불을 다루면 체온을 잃고, 얼음을 다루면 속이 끓는다.</p></details>` },
+    { t: "저주의 단계", en: "Arrears", tip: "잔금에서 회수까지", body: `<div class="steps"><span>잔금</span><span>연체</span><span>독촉</span><span>압류</span><span>회수</span></div><p>회수에 이르면 차주는 저주에 무너진다.</p><p>차주는 계열과 저주 단계가 적힌 등록증을 지니고 다닌다. 메리디안에서는 등록증 검문이 일상이다.</p>` },
+    { t: "계열과 능력", en: "Lineage", tip: "재료와 쓰는 방식", body: `<p>계열은 재료, 능력은 그것을 쓰는 방식이다. 같은 불 계열이라도 능력은 사람마다 다르다.</p><p>능력마다 기술이 넷에서 여섯. 가장 큰 기술은 저주를 급격히 깊게 만든다.</p>` }
+  ],
+  vessel: [
+    { t: "차주", en: "Debtor", tip: "힘을 빌린 사람. 쓸수록 이자가 쌓인다.", body: `<p>내림을 받은 사람. 원하지 않았어도, 이미 내려졌다.</p><p>쓰면 쓸수록 이자가 쌓이고, 그 이자는 저주가 되어 몸에서 무언가를 가져간다.</p><details><summary>등록증</summary><p>계열과 저주 단계가 적힌 증명서. 등록하지 않은 차주는 미등록으로 쫓긴다.</p></details><details><summary>고등급 차주</summary><p>약해지는 것을 두려워해 해제를 기피한다. 그래서 저주가 더 깊어진다.</p></details>` },
+    { t: "해제자", en: "Unbinder", tip: "저주를 덜어 주는 사람. 면허는 리미션 하우스가 낸다.", body: `<p>저주를 다루는 기술을 익힌 사람들. 차주가 아니다.</p><details><summary>정화사</summary><p>저주를 손으로 덜어 내 구슬로 굳힌다. 덜어 낸 저주 일부가 정화사 몸에 고여, 무거운 일만 맡는 정화사는 몸이 잿빛으로 바랜다.</p><p>등급은 4급부터 1급. 1급은 능력을 거의 건드리지 않고 저주만 갈라 낸다. 리엔 전체에 손에 꼽는다.</p></details><details><summary>완화사 · 감정사</summary><p>완화사는 저주의 효과를 낮춘다. 감정사는 원인과 깊이를 판독한다. 등급 판정권을 쥔 숨은 권력자다.</p></details><details><summary>회색과 불법</summary><p>약팔이는 느낌만 없앤다. 저주는 그대로 쌓인다. 봉인사는 저주와 능력을 잠근다. 전이사, 저주 브로커, 무면허 정화는 불법이다.</p></details>` },
+    { t: "청산 체질", en: "Clearance", tip: "남의 구슬을 품고, 주인에게 돌려줄 수 있는 몸.", body: `<p>아주 드물게 타고나는 몸. 해제자의 기술도, 차주의 능력도 아니다. 대가가 없다.</p><details><summary>품기</summary><p>남의 저주나 구슬이 몸에 들어와도 탈이 나지 않는다. 품은 구슬의 기운은 겉으로 새어 나와, 주인과 가까운 이들은 냄새로 알아챈다.</p></details><details><summary>알아봄</summary><p>구슬에 닿으면 그 주인을 느낀다. 주인이 가까이 오면 품은 구슬이 먼저 반응한다.</p></details><details><summary>환입</summary><p>구슬을 원래 주인에게 돌려 넣는다. 오직 입으로만, 숨이 닿는 만큼 조금씩. 옛날에는 '돌려주는 입'이라 부르며 입에 담는 것도 꺼렸다.</p></details>` }
+  ],
+  pearl: [
+    { t: "전당주", en: "Lien Pearl", tip: "저주와 능력이 함께 굳은 구슬", body: `<p>덜어 낸 저주와 능력이 함께 굳은 구슬. 흔히 '구슬'이라 부른다.</p><p>빼앗기면 '전당 잡혔다', 되돌려 받으면 '찾아온다'고 말한다.</p><details><summary>구슬을 잃으면</summary><p>능력이 약해지거나 몸이 흐트러진다. 시야가 줄거나, 주기가 엉키는 식으로.</p></details><details><summary>요즘의 소문</summary><p>허가도 없이 차주들의 구슬을 빼앗아 가는 손이 있다. 이유는 알려지지 않았다.</p></details>` },
+    { t: "웨이트", en: "Counterweight", tip: "저주를 스스로 누르는 추", body: `<p>능력 안의 장치가 저주를 스스로 누르는 희귀한 차주. 저주가 사라지는 게 아니라, 능력의 한쪽이 다른 쪽을 붙잡아 균형을 맞춘다.</p><p>저주가 깊어도 멀쩡해 보여서 고등급이 많다. 명단은 공개되지 않는다.</p><details><summary>상쇄 방식</summary><p>상호 상쇄: 반대인 두 능력이 서로를 누른다. 자기 판정: 능력으로 자기 저주의 무게를 조절한다. 순환: 쓰고 되돌리는 주기로 흘려보낸다. 대체: 저주가 능력의 다른 부분으로 우회한다.</p></details><details><summary>해제자의 불문율</summary><p>웨이트는 건드리지 마라. 한쪽만 덜면 눌려 있던 저주가 한꺼번에 덮친다.</p></details>` },
+    { t: "아공간", en: "The Vault", tip: "누구나 하나씩 지닌 금고", body: `<p>누구나 하나씩 지닌 개인 보관 공간. 흔히 '금고'라고 부른다. 능력이 아니라 저주가 붙지 않는다.</p><p>주인만 열 수 있고, 큰 가방 하나 정도 크기다. 살아 있는 것은 넣을 수 없다.</p><p>구슬을 넣어 두면 냄새가 옅어진다. 다만 오래 지녔던 사람의 몸에는 냄새가 남는다.</p>` }
+  ],
+  dungeon: [
+    { t: "던전", en: "Pit", tip: "저주가 고여 꺼진 공간", body: `<p>저주가 고여 꺼진 이형의 공간. 흘림것이 쏟아져 나오기 전에 워든 코어가 들어가 닫는다. 버스트는 던전이 아니라 흘림것이 바깥으로 터져 나오는 사태다.</p><table><tr><th>종류</th><th>닫는 법</th></tr><tr><td>고임터</td><td>가장 깊이 고인 곳을 정화한다</td></tr><tr><td>미납지</td><td>밀린 빚이 뭉친 핵석을 깨뜨린다</td></tr><tr><td>여진굴</td><td>흔들림의 진원을 막는다</td></tr><tr><td>태엽실</td><td>멈춘 태엽을 되돌린다</td></tr></table>` },
+    { t: "등급", en: "Grade", tip: "밀린 이자의 크기", body: `<table><tr><th>등급</th><th>크기</th><th>주인 흘림것</th><th>투입</th></tr><tr><td>잔금</td><td>골목·지하실 하나</td><td>얼룩급</td><td>해제자 한 명</td></tr><tr><td>연체</td><td>건물 한 채</td><td>얼룩급</td><td>차주와 해제자</td></tr><tr><td>독촉</td><td>거리 하나</td><td>흉급</td><td>토벌대 한 팀</td></tr><tr><td>압류</td><td>마을 하나</td><td>재급</td><td>1·2·3팀</td></tr><tr><td>회수</td><td>지역 하나</td><td>재급, 액급의 흔적</td><td>총동원</td></tr></table><p style="margin-top:10px">층이 깊어질수록 아래 칸의 흘림것이 나온다.</p>` },
+    { t: "입구와 징조", en: "Signs", tip: "알아보는 법, 자라는 징조", body: `<p>입구는 일상 풍경 속에 숨어 있다. 지하실 바닥, 막다른 골목의 맨홀, 마른 우물, 무너진 벽 틈. 가장자리는 늘 젖어 있고 공기가 한 칸 무겁다.</p><details><summary>던전은 자란다</summary><p>방치하면 밀린 이자가 쌓이듯 등급이 오른다. 가장 위험한 건 발견되지 않은 채 자라 온 던전이다.</p></details><details><summary>자라는 징조</summary><p>입구 주변 티끌급이 한꺼번에 사라진다. 근처 차주들의 저주가 이유 없이 오른다. 입구에서 시계 초침 소리가 들린다.</p></details><details><summary>판정과 오판</summary><p>등급은 디센트국 판정관이 매긴다. 판정이 틀려 돌아오지 못한 팀이 있어, 토벌대는 판정관을 믿지 않는다.</p></details>` },
+    { t: "이자석", en: "Interest Stone", tip: "흘림것이 남기는 결정", body: `<p>흘림것을 처치하면 남는 결정. 흘림것이 쌓아 온 이자가 굳은 것이다. 빛깔은 흘림것을 닮는다.</p><table><tr><th>이름</th><th>남기는 것</th><th>쓰임</th></tr><tr><td>잔석</td><td>티끌급</td><td>한 줌에 빵 한 덩이 값</td></tr><tr><td>연석</td><td>얼룩급</td><td>등불·열차·난로의 연료</td></tr><tr><td>독석</td><td>흉급</td><td>무기와 방어구 재료</td></tr><tr><td>압석</td><td>재급</td><td>면허 정제공만 가공</td></tr><tr><td>회석</td><td>액급</td><td>나온 기록이 없다</td></tr></table><details><summary>정제와 거래</summary><p>날것은 로우워터 실트웍스에서 정제해야 안전하다. 공식 매입처는 디센트국과 리미션 하우스. 언더토우 암시장은 값을 두 배로 쳐주지만 출처를 묻지 않는다.</p></details>` }
+  ]
+};
+
+/* ===== 세력 ===== */
+const HANDS = [
+  { t: "디센트국", en: "Descent Bureau", tip: "차주를 등록하고 저주의 단계를 매기는 관청", where: "노스마치 래치게이트 본청", body: `<p>차주를 등록하고 등록증을 내준다. 판정관이 저주의 단계와 던전의 등급을 매긴다.</p><p>워든 코어를 거느리고, 필요한 사람에게 계약을 내민다. 처음 내미는 계약은 대체로 가혹하다.</p><p>능력 도둑 사건을 한 사람의 소행으로 보고 있다.</p>`, who: [] },
+  { t: "워든 코어", en: "Warden Core", tip: "던전을 닫고 흘림것을 막는 토벌대", where: "노스마치 래치게이트 본부", body: `<p>디센트국 아래의 토벌대. 1팀부터 3팀이 출동하고, 견습대인 4팀이 뒤를 받친다. 압류 등급 던전과 큰 버스트에는 전원이 나간다.</p><p>대원들은 워든넷으로 출동 공지와 던전 현황을 받는다. 지금은 구슬을 빼앗아 가는 손을 쫓고 있다.</p>`, who: ["seolon","cheongun","irin","hajun","eunjae","seorin","theo","leon","eve","jinmu","dohyun","sian"] },
+  { t: "리미션 하우스", en: "Remission House", tip: "해제자의 면허와 등록을 맡는 곳", where: "노스마치 길드 로우 본관 · 메리디안 그레이 레인 분소", body: `<p>디센트국이 차주를 맡는다면, 리미션 하우스는 해제자를 맡는다. 정화사·완화사·감정사 면허를 내주고 등록한다.</p><p>로비에 등급별 정화사 명단이 걸려 있다. 등급 시험은 이스트리치 프리즘 캠퍼스에서 치른다. 디센트국과 함께 이자석의 공식 매입처다.</p><p>면허 없이 정화하는 자는 '무면허'로 불리고, 하우스 감찰부의 단속 대상이다. 감찰부는 무면허가 모여드는 메리디안 그레이 레인에 분소를 두었다.</p><p>매주 화요일은 판정일이다. 매달 1일 아침이면 로비의 명단이 새로 걸리고, 오른 이름과 줄 그어진 이름을 보러 사람이 몰린다.</p>`, who: ["felix","seohan","dogyeol","locke","doha"] },
+  { t: "애쉬그레이브 가", en: "Ashgrave", tip: "수도를 세운 창립 가문", where: "메리디안 애쉬 힐", body: `<p>높은 담장과 창문이 적은 저택. 늘 조용하다. 방계 자식들을 워든 코어 곳곳에 심어 두었다.</p><p>수도의 돈줄이기도 하다. 이자석 매입 지분과 디센트국의 자리 몇 개, 워든 코어 후원금이 이 집에서 나온다.</p><p>당주는 대대로 일찍 죽는다. 가문 묘지가 딸린 예배당에 일찍 죽은 당주들이 잠들어 있다.</p>`, who: ["adrian","kassian","morgan","theo","leon","eve"] },
+  { t: "그레이스드 교단", en: "The Graced", tip: "내림을 은총이라 부르는 교단", where: "웨스트할로우 그레이스 산 성지", body: `<p>내림을 저주가 아니라 은총이라 부른다. 그레이스 산 꼭대기의 흰 석조 성지가 본산이다.</p><p>순례자들의 소원과 사정이 이곳으로 모인다. 성지 깊은 곳에 무언가를 숨겨 두었다는 말이 있다.</p><p>매달 보름이면 성자가 메리디안에 내려온다. 레저 광장 기둥 아래 임시 성단에서 강복을 받으려는 줄이 광장을 한 바퀴 돈다. 그날 밤 행렬은 애쉬 힐 예배당에서 묵는다.</p><p>동짓날 축성일은 교단 최대의 축일이다. 가장 긴 밤에 빛의 성자를 축성한다.</p>`, who: ["asil"] },
+  { t: "라벨", en: "Ravel", tip: "메리디안 남쪽 끝의 해제자 마을", where: "메리디안 라벨", body: `<p>좁은 비탈길에 빨랫줄과 노점이 늘어선 동네. 은퇴한 정화사와 약팔이, 무면허 해제자가 섞여 산다. 리엔에서 노인이 사는 유일한 마을이다.</p><p>차주를 경계한다. 토벌대는 마을에 들어오지 않는 것이 불문율이다.</p>`, who: ["opil"] }
+];
+
+/* ===== 인물 ===== */
+const PEOPLE = [
+  { id: "seolon", g: "warden", sec: "워든 코어 1팀", name: "설온", en: "Seol-on", tag: "반쪽을 잃은 팀장", role: "워든 코어 1팀 팀장", age: "29", ab: "심판", kind: "율법 계열", abd: "선고로 대상을 지목하고, 판결로 그 죄의 무게를 달아 집행한다.", look: "밝은 하늘색 머리, 날 선 눈매, 옅은 붉은 눈. 188cm", tr: ["짜증이 많아도 목소리는 올라가지 않는다", "말이 막히면 청운에게 턱짓으로 넘긴다", "착각한 걸 알면 어색하게 사과한다"], q: "다른 지역에서도 고등급들이 하나둘 당했다더라.", img: CF("0e0dee8b-28fd-4ef4-c5b5-5143fb73c500") },
+  { id: "cheongun", g: "warden", sec: "워든 코어 1팀", name: "청운", en: "Cheong-un", tag: "푸른 짐승을 부리는 눈", role: "워든 코어 1팀 · 설온의 동생", age: "28", ab: "청만상", kind: "빛과 소환 계열", abd: "푸른 빛을 빚어 짐승과 새, 벌레의 형체를 부린다. 빚은 형체마다 별자리 이름을 붙인다.", look: "짙은 초록 장발, 초록 눈", tr: ["사람 좋은 웃음으로 형과 사람들 사이를 중재한다", "형이 형체 이름을 틀리게 부르면 매번 정정한다"], img: CF("21b6dfe9-bd98-477a-e332-992546af9d00") },
+  { id: "irin", g: "warden", sec: "워든 코어 1팀", name: "윤이린", en: "Yun I-rin", tag: "허물을 벗는 뱀", role: "워든 코어 1팀", age: "27", ab: "탈피", kind: "생명과 뱀 계열", abd: "허물을 벗는 뱀의 재생력으로 상처를 벗겨 내고 되살린다. 빛나는 뱀 형상을 다룬다.", look: "눈을 가리는 흑발, 흰 눈동자. 202cm", tr: ["귀찮다는 듯 말이 짧고 무심하다", "필요한 말만 담백하게, 가끔 살벌하게"], q: "청산 계열은 손으로 저주를 뜯고 입으로 돌려준대. 옛날 얘기지만.", img: CF("6480783d-0646-4f10-0bea-71da5dc6d900") },
+  { id: "hajun", g: "warden", sec: "워든 코어 2팀", name: "서하준", en: "Seo Ha-jun", tag: "멈춘 시계를 찬 팀장", role: "워든 코어 2팀 팀장 · 회복동", age: "26", ab: "정각", kind: "시간 계열", abd: "짧은 시간을 붙잡고 되돌린다.", look: "검은 투블럭, 피곤한 눈. 손목에 멈춘 회중시계를 감고 다닌다. 181cm", tr: ["원래는 팀원들을 웃기던 사람", "지금은 날이 서 있고 1팀에 시비를 건다"], q: "디센트국은 한 놈 짓이라는데, 웃기지 마라.", img: CF("780be06f-ba2a-42e4-23c8-a54db2778c00") },
+  { id: "eunjae", g: "warden", sec: "워든 코어 2팀", name: "고은재", en: "Go Eun-jae", tag: "팀을 붙잡고 있는 사람", role: "워든 코어 2팀 부팀장 · 대리 팀장", age: "27", ab: "축지", kind: "공간 계열", abd: "거리를 접어 건너뛴다.", look: "짧은 갈색 머리, 안경. 180cm", tr: ["꼼꼼하고 침착하다", "팀장 대신 지금 팀을 붙잡고 있다", "1팀에 예의는 지키지만 거리를 둔다"], img: CF("a1263d22-f956-4715-e1fc-017c117a8500") },
+  { id: "seorin", g: "warden", sec: "워든 코어 2팀", name: "서린", en: "Seo-rin", tag: "붕대 감은 불꽃", role: "워든 코어 2팀", age: "24", ab: "잔화", kind: "화염 계열", abd: "불을 일으키고 열을 다룬다.", look: "높게 묶은 검은 포니테일, 붉은 눈, 손가락마다 붕대. 165cm", tr: ["다혈질이고 직설적이다", "하준을 친오빠처럼 따른다"], q: "요즘 누가 차주들 저주를 멋대로 해제해서 능력을 약하게 만든다더라.", img: "" },
+  { id: "theo", g: "warden", sec: "워든 코어 2팀", name: "테오 애쉬", en: "Theo Ash", tag: "수첩을 든 막내", role: "워든 코어 2팀 · 애쉬가 방계", age: "22", ab: "유리", kind: "", abd: "", look: "부드러운 금발, 하늘색 눈. 늘 작은 수첩을 들고 다닌다. 174cm", tr: ["밝고 붙임성이 좋은 팀의 막내", "1팀, 특히 청운을 동경한다", "수첩에 보고서 초안과 팀원 생일이 같이 적혀 있다"], img: CF("d849f3a0-01b3-44fa-3fa8-0fb98f985000") },
+  { id: "leon", g: "warden", sec: "워든 코어 3팀", name: "레온 애쉬", en: "Leon Ash", tag: "그림자 없는 팀장", role: "워든 코어 3팀 팀장 · 애쉬가 방계", age: "24", ab: "무명", kind: "그림자 계열", abd: "존재를 지우고 그림자에 숨는다.", look: "백금발, 긴 앞머리로 한쪽 눈을 가린다. 보라색 눈. 발밑에 그림자가 없다. 179cm", tr: ["나른하고 무심한 척한다", "누가 이름을 불러 주면 잠깐 표정이 풀린다"], q: "애쉬가 방계는 팀마다 하나씩 박혀 있지. 다들 왜인지는 대충 알아.", img: CF("5b7a2bfe-b6a4-4de6-cdf1-d7e46d1cdd00") },
+  { id: "eve", g: "warden", sec: "워든 코어 3팀", name: "이브 애쉬", en: "Eve Ash", tag: "불을 숨기는 얼음", role: "워든 코어 3팀 부팀장 · 애쉬가 방계", age: "26", ab: "설화", kind: "빙결과 화염의 중복 내림", abd: "얼음을 주로 쓰고, 불은 거의 드러내지 않는다.", look: "단정하게 올린 은발, 회색 눈, 한쪽 귀에만 흑요석 귀걸이. 168cm", tr: ["냉정하고 말이 적다", "설온과 앙숙. 교육생 시절 대련 상대였다", "레온을 팀장님이라 부르지 않는다"], img: "" },
+  { id: "jinmu", g: "warden", sec: "워든 코어 3팀", name: "진무의", en: "Jin Mu-ui", tag: "팀의 방패", role: "워든 코어 3팀", age: "29", ab: "맹약", kind: "", abd: "", look: "짧은 흑발, 덥수룩한 눈썹, 큰 손. 196cm의 거구", tr: ["순하고 우직하다", "레온을 그냥 '대장'으로 좋아한다", "매일 아침 4팀 숙소에 들러 시안의 단추를 채운다"], q: "대장 그림자가 없다는 거? 원래 그래요. 별일 아니에요.", img: CF("91b892ef-ccf2-4213-baef-cee4f3594800") },
+  { id: "dohyun", g: "warden", sec: "워든 코어 4팀 · 견습대", name: "마도현", en: "Ma Do-hyun", tag: "토벌대 최고참", role: "워든 코어 4팀 팀장 · 견습대 교관", age: "38", ab: "반석부유", kind: "대지와 염력의 중복 내림", abd: "몸을 돌처럼 굳히는 힘과 떠오르게 하는 힘이 한 그릇에 내려졌다.", look: "회색 섞인 짧은 머리, 짧은 수염, 손등에 돌 같은 흉터. 195cm", tr: ["느긋하고 말이 느리다", "후배들이 형이라 부른다", "설온을 어릴 때부터 봐 왔다"], q: "피해자들 말이야, 다 오래 버티던 놈들이지.", img: CF("846ad6a9-3beb-4f00-8bad-a82229a63400") },
+  { id: "sian", g: "warden", sec: "워든 코어 4팀 · 견습대", name: "시안", en: "Si-an", tag: "실을 다루는 견습생", role: "워든 코어 4팀 (견습대) · 전 3팀", age: "23", ab: "현사", kind: "염력과 실 계열", abd: "실처럼 가늘고 정밀한 염력으로 몰래, 섬세하게 다룬다.", look: "어깨까지 오는 연보라 머리, 라일락 눈, 손끝에 가는 실 자국. 172cm", tr: ["늘 졸려 보이고 말끝을 흐린다", "레온과 있으면 말이 없어도 편하다"], img: CF("6df0fa48-fb6f-49b5-232b-733e71dc2600") },
+
+  { id: "haesu", g: "hidden", sec: "숨어 사는 차주", name: "해무", en: "Hae-mu", tag: "젖은 손끝", role: "로우워터 로우미어 · 미등록 차주", age: "23", ab: "수류", kind: "물 계열", abd: "물을 다룬다.", look: "젖어 있는 듯한 짙은 남색 단발, 청록 눈, 손끝이 늘 젖어 있다. 163cm", tr: ["조용하고 남 눈치를 많이 본다", "도움을 받는 데 익숙하지 않다"], q: "로우미어가 잠기는 거, 다들 비 때문인 줄 알아.", img: CF("53b3740e-1fbb-4d7f-29ef-1957747a7500") },
+  { id: "mokryeon", g: "hidden", sec: "숨어 사는 차주", name: "백목련", en: "Baek Mok-ryeon", tag: "안개 속의 꽃", role: "웨스트할로우 올드라이트 · 헤지 가문 후계자", age: "27", ab: "서천화", kind: "생명과 꽃 계열", abd: "저승의 서천꽃밭에 피는 꽃을 불러내 생명을 되살린다.", look: "흰 꽃이 엉킨 긴 흑발, 연분홍 눈, 손목에 꽃잎 문신. 166cm", tr: ["고요하고 단정하다", "가문의 무게를 혼자 짊어지려 한다", "안개 속에서 가끔 사람들의 꿈에 나타난다"], img: "" },
+  { id: "luca", g: "hidden", sec: "숨어 사는 차주", name: "루카", en: "Luca", tag: "바다 위의 선장", role: "로우워터 글리머포트 · 나이트 크루즈 선장", age: "33", ab: "월궁", kind: "달과 약 계열", abd: "달의 궁전에서 약을 찧던 옥토끼의 힘을 빌린다.", look: "햇볕에 바랜 은발, 짧은 수염, 은빛 눈, 목에 달 모양 펜던트. 185cm", tr: ["느긋하고 장난스럽다. 뭐든 농담으로 받는다", "등록을 피해 바다 위에서 산다", "그믐밤에만 진지해진다"], q: "솔트독으로 요즘 이상한 화물이 들어와. 작고 둥근 거.", img: CF("7b75e42c-490e-4db5-9564-0d3374154300") },
+  { id: "noel", g: "hidden", sec: "숨어 사는 차주", name: "노엘", en: "Noel", tag: "빛의 성자", role: "웨스트할로우 그레이스 산 · 노아의 쌍둥이", age: "14", ab: "온광", kind: "빛 계열", abd: "햇볕처럼 따뜻한 빛으로 지키고 달랜다.", look: "하얀 생머리, 동그란 연금빛 눈. 늘 노아의 손을 잡고 있다. 132cm", tr: ["순하고 겁이 많다", "늘 노아 뒤에 숨는다"], q: "교단 어른들이 그러는데요, 노아는 없어도 된대요… 근데 노아 없으면 저 아파요.", img: CF("ccba4a98-e1f5-472c-e001-434423108a00") },
+  { id: "noah", g: "hidden", sec: "숨어 사는 차주", name: "노아", en: "Noah", tag: "교단이 부르는 그림자", role: "웨스트할로우 그레이스 산 · 노엘의 쌍둥이 형", age: "14", ab: "암광", kind: "빛 계열", abd: "빛을 지워 어둠을 만든다.", look: "검은 생머리, 눈을 가리는 앞머리, 짙은 금빛 눈, 무릎에 늘 상처. 133cm", tr: ["당돌하고 경계심이 강하다", "노엘을 지키려고 어른에게 먼저 덤빈다"], q: "어른들이 나를 노엘한테서 떼어놓으려고 해.", img: CF("39bb3fe5-05ac-4ee3-8f68-2d0e4265bf00") },
+
+  { id: "opil", g: "ravel", sec: "라벨", name: "오필 선생", en: "Master Opil", tag: "마을의 어른", role: "라벨 · 은퇴한 정화사", age: "72", ab: "정화사", kind: "은퇴", abd: "오필 선생의 약초방에서 동네 사람들을 봐준다.", look: "짧게 친 흰 머리, 흰 수염, 회색 눈. 두 손이 손목까지 잿빛으로 바래 있다. 168cm", tr: ["온화하고 느긋하다. 마을 사람들 이름과 아픈 데를 다 기억한다", "차주 환자도 받지만 등록증부터 본다", "정화를 배우러 온 아이는 돌려보낸다"], q: "급한 저주는 없네. 급한 사람만 있지.", img: "" },
+
+  { id: "adrian", g: "ash", sec: "애쉬그레이브 가", name: "아드리안", en: "Adrian Ashgrave", tag: "나오지 않는 당주", role: "애쉬그레이브 가 당주", age: "37", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 가문과 애쉬 힐을 쥐고 있다.", look: "등까지 오는 잿빛 장발을 낮게 묶었다. 짙은 회색 눈, 눈 밑 그늘, 왼손 약지의 인장 반지. 190cm", tr: ["아버지를 일찍 잃고 어린 나이에 당주가 됐다", "애쉬 힐 밖으로 나오지 않는다", "말이 적다. 명령은 한 번만 한다"], q: "나가지 마. 오늘은.", img: CF("84b3698b-8b03-42f6-c651-7ec215b2d800") },
+  { id: "kassian", g: "ash", sec: "애쉬그레이브 가", name: "카시안", en: "Kassian Ashgrave", tag: "가문의 얼굴", role: "당주의 동생", age: "28", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 가문의 장부와 방계 배치를 쥐고 있다.", look: "단정히 넘긴 백금발, 연보라 눈, 늘 웃는 입매, 흰 장갑. 183cm", tr: ["겉으론 부드럽고 공정하다", "가문 일을 형 대신 보고 있다", "부탁하는 말투로 결정을 내린다. 결정은 바뀌지 않는다"], q: "형님은 몸이 약하셔서요. 가문 일은 제가 대신 보고 있어요.", img: CF("e75d4a2a-f12b-4348-5e33-ab08c3ae7900") },
+  { id: "morgan", g: "ash", sec: "애쉬그레이브 가", name: "모건", en: "Morgan", tag: "의무를 전하는 사람", role: "애쉬그레이브 가 집사 · 방계 관리인", age: "34", ab: "없음", kind: "비능력자", abd: "방계에서 태어났지만 내림을 받지 못했다.", look: "빗어 넘긴 짙은 갈색 머리, 무테안경, 흰 장갑. 늘 가죽 장부를 든다. 185cm", tr: ["방계 차주들에게 가문의 의무를 전한다", "방계들이 가장 싫어하는 사람", "당주 형제의 명령에 이유를 묻지 않는다"], q: "방계는 가문에 빚이 있습니다. 그 빚을 갚는 방법이 의무지요.", img: "" },
+
+  { id: "felix", g: "guild", sec: "리미션 하우스", name: "펠릭스", en: "Felix", tag: "모든 서류가 지나가는 창구", role: "리미션 하우스 등록 창구 수석 접수관", age: "29", ab: "감정사", kind: "4급 면허", abd: "길드 본관 1층 창구에서 면허와 등록, 계약 서류를 받는다.", look: "부스스한 갈색 곱슬머리, 반쯤 감긴 녹갈색 눈, 안경 줄, 팔토시. 178cm", tr: ["서류에는 엄격하고 사람에게는 느슨하다", "줄 선 사람 이름을 다 외운다", "누가 언제 무엇을 등록했는지 다 기억한다"], q: "서류는 거짓말 안 해요. 사람이 하죠.", img: "" },
+  { id: "seohan", g: "guild", sec: "리미션 하우스", name: "위서한", en: "Wi Seo-han", tag: "몇 달 밀린 예약표", role: "리미션 하우스 1급 정화사 · 화이트 클리닉 원장", age: "41", ab: "정화사", kind: "1급 면허", abd: "능력을 거의 건드리지 않고 저주만 갈라 낸다. 리엔에서 손에 꼽는다.", look: "흰머리가 섞인 흑발을 뒤로 묶었다. 가라앉은 검은 눈, 팔꿈치까지 잿빛으로 바랜 두 팔, 흰 가운. 184cm", tr: ["완벽주의자. 친절하지 않지만 실수가 없다", "고등급 차주라도 기다리게 한다", "급한 사람은 순서를 바꿔 먼저 받는다"], q: "약해지는 게 무서우면 오지 마십시오.", img: "" },
+  { id: "dogyeol", g: "guild", sec: "리미션 하우스", name: "한도결", en: "Han Do-gyeol", tag: "최연소 2급", role: "리미션 하우스 2급 정화사 · 화이트 클리닉", age: "24", ab: "정화사", kind: "2급 면허", abd: "빠르고 정확하다. 남들이 하루 걸릴 일을 반나절에 끝낸다.", look: "하얗게 바랜 짧은 머리, 날카로운 금빛 눈, 잿빛 손등, 한쪽 귀에 은 귀걸이 셋. 176cm", tr: ["오만하고 솔직하다. 실력을 숨기지 않는다", "무면허 정화사를 극도로 경멸한다", "1급이 되려고 몸을 혹사한다"], q: "무면허한테 맡겼어요? 아, 그래서 이 꼴이구나.", img: "" },
+  { id: "locke", g: "guild", sec: "리미션 하우스", name: "로크", en: "Locke", tag: "서명이 비싼 사람", role: "리미션 하우스 수석 감정사", age: "46", ab: "감정사", kind: "수석", abd: "저주의 원인과 깊이를 읽는다. 등급 판정에 마지막 서명을 한다.", look: "짧게 다듬은 희끗한 금발, 웃는 눈가, 금테 단안경, 손가락마다 반지, 짙은 녹색 조끼. 180cm", tr: ["유쾌하고 교활하다", "판정을 정보처럼 사고판다", "디센트국 판정관과 늘 줄다리기를 한다"], q: "등급은 숫자가 아니라 가격표예요.", img: "" },
+  { id: "doha", g: "guild", sec: "리미션 하우스", name: "도하", en: "Do-ha", tag: "무면허를 쫓는 단속관", role: "리미션 하우스 감찰부 단속관 · 메리디안 분소", age: "35", ab: "완화사", kind: "2급 면허", abd: "길드의 단속 대상인 무면허 해제자를 쫓는다.", look: "짧게 깎은 검은 머리, 턱의 흉터, 무표정한 회색 눈, 하우스 은배지를 단 회색 코트. 188cm", tr: ["집요하고 규칙을 믿는다", "차주와 토벌대를 믿지 않는다", "지금은 잿빛 손의 무면허 정화사를 쫓고 있다"], q: "무면허는 해제가 아닙니다. 도둑질입니다.", img: "" },
+
+  { id: "yurian", g: "else", sec: "그 밖", name: "유리안", en: "Yu Ri-an", tag: "유리에 기억을 담는 교수", role: "이스트리치 프리즘 캠퍼스 교수", age: "32", ab: "잔향", kind: "감지 계열", abd: "사물과 장소에 남은 기억을 읽는다. 쏟아지는 기억을 유리에 옮겨 담는다.", look: "단정한 은회색 머리, 둥근 안경, 늘 하얀 장갑. 178cm", tr: ["차분하고 친절하다", "학생들이 따른다"], q: "다이얼? 학계에선 오래된 장식 문양이라고만 부르지요.", img: "" },
+  { id: "asil", g: "else", sec: "그 밖", name: "아실", en: "Asil", tag: "성자의 문지기", role: "그레이스드 교단 성무관", age: "30", ab: "없음", kind: "비능력자", abd: "내림을 받지 않았다. 대신 성자 접견 허가와 교단 기록, 순례자들의 소원을 쥐고 있다.", look: "어깨까지 오는 핑크색 중단발, 분홍 눈, 길고 흰 손가락. 192cm, 은빛 장식의 흰 로브", tr: ["나긋하고 평온하며 자비로워 보인다", "서두르지 않고 목소리를 높이지 않는다"], img: "" }
+];
+const GROUPS = [["warden","워든 코어"],["hidden","숨어 사는 차주"],["guild","리미션 하우스"],["ravel","라벨"],["ash","애쉬그레이브 가"],["else","그 밖"]];
+const SEALED = ["뿌리는 손","다는 손","거두는 손"];
+
+/* ===== 제야 (극비) ===== */
+const JEYA = [
+  { id: "eunmyeong", name: "은명", en: "Eun-myeong", tag: "차를 내오는 사람", role: "<span class='rd' style='width:4em'></span>", ab: "은총 · 독성", abd: "<span class='rd' style='width:12em'></span>", tr: ["늘 존댓말을 쓰고 목소리를 높이지 않는다", "설득할 때 차를 따라 주는 버릇이 있다"], img: CF("2b0f697a-125f-4419-7c8e-c1c794585600") },
+  { id: "jaeha", name: "재하", en: "Jae-ha", tag: "붕대 감은 잿빛 손", role: "적출사", ab: "정화사 (무면허)", abd: "빠르고 거칠게 뜯어낸다.", tr: ["말이 짧고 퉁명스럽다", "아이를 건드리는 일에는 손이 멈춘다", "<span class='rd' style='width:10em'></span>"], img: CF("f96ee0ab-2a38-4ba0-8b6d-c2d5b4cf3b00") },
+  { id: "ren", name: "렌", en: "Ren", tag: "흰 면사포의 검", role: "<span class='rd' style='width:4em'></span>의 검", ab: "삼덕", abd: "<span class='rd' style='width:10em'></span>", tr: ["<span class='rd' style='width:9em'></span>"], img: CF("b5d2f2fc-de7a-42d8-e9d9-2333153d2500") },
+  { id: "kilian", name: "킬리안", en: "Kilian", tag: "말 없는 그림자", role: "<span class='rd' style='width:4em'></span>", ab: "절영", abd: "거리를 접어 건너뛰고, 공간 자체를 베어 낸다.", tr: ["거의 말하지 않는다. 대답은 고개로 한다", "명령이 끝나고 나면 오래 손을 씻는다"], img: CF("061bc7fb-7fd2-4bd8-ecaa-6c35a0a80b00") }
+];
+
+/* ===== 흘림것 ===== */
+const GRADES = ["티끌","얼룩","흉","재","액"];
+const SPILL = [
+  {no:"T-001",name:"솜뭉치",g:1,where:"리엔 전역 · 집 안",look:"주먹만 한 솜 덩이. 발이 없다.",habit:"따뜻한 곳에 붙어 잠든다. 저주 냄새를 맡으면 몸을 부풀린다.",deal:"무해. 반려로 키워도 되는 두 종 가운데 하나.",stone:"잔석 · 흰빛",quote:"겨울엔 이불 속에서 두 마리가 나온다더라."},
+  {no:"T-002",name:"메아리새",g:1,where:"골목 · 지붕 · 종탑",look:"참새만 한 잿빛 새. 부리가 없다.",habit:"들은 말을 한 박자 늦게 따라 한다. 가장 최근에 들은 목소리를 흉내 낸다.",deal:"무해. 비밀 얘기는 지붕 아래에서 하지 말 것.",stone:"잔석 · 연회색",quote:"새가 내 이름을 부르길래 돌아봤더니 아무도 없었어."},
+  {no:"T-003",name:"늦은발",g:1,where:"계단 · 복도 · 역 승강장",look:"발자국만 보인다. 몸은 아무도 본 적이 없다.",habit:"사람 뒤를 한 걸음 늦게 따라 걷는다. 멈추면 같이 멈춘다.",deal:"무해. 뛰면 따라오지 못한다.",stone:"잔석 · 탁한 회색",quote:"새벽 승강장에서 발소리가 하나 더 들리면 늦은발이야."},
+  {no:"T-004",name:"이름콩",g:1,where:"골목 · 오래된 집 · 던전 잔금층",look:"콩알만 한 몸에 눈이 하나.",habit:"누가 이름을 부르면 대신 대답한다. 들은 이름을 모은다.",deal:"무해하지만 키우는 것은 금지. 이름을 오래 먹으면 자란다.",stone:"잔석 · 탁한 회색",next:"이름먹이",quote:"돌아가신 할머니 이름으로 대답하는 콩이 있었대."},
+  {no:"T-005",name:"짤랑이",g:1,where:"메리디안 브라이트마켓 · 시장",look:"동전 같은 껍질이 겹겹이 붙은 작은 몸.",habit:"반짝이는 것 근처에 모인다. 움직일 때마다 짤랑 소리가 난다.",deal:"무해. 떨어진 껍질은 장신구로 팔린다.",stone:"잔석 · 구릿빛",quote:"아케이드 노점 귀걸이 절반은 짤랑이 껍질이라던데."},
+  {no:"T-006",name:"등불나방",g:1,where:"로우워터 랜턴 피어 · 가로등",look:"손바닥만 한 나방. 날개에 희미한 불빛이 고여 있다.",habit:"불빛 주위에 모인다. 저주가 진한 사람 곁에서 더 밝아진다.",deal:"무해. 잡아서 등불에 가두는 건 금지.",stone:"잔석 · 노란빛",quote:"랜턴 피어 등불 절반은 나방이 켜는 거래."},
+  {no:"T-007",name:"물렁이",g:1,where:"수로 · 우물 · 부엌",look:"물방울처럼 말랑한 몸. 밟아도 터지지 않는다.",habit:"축축한 곳을 좋아한다. 사람 손에 닿으면 체온을 닮아 따뜻해진다.",deal:"무해. 반려로 키워도 되는 두 종 가운데 하나.",stone:"잔석 · 청록빛",quote:"물렁이 키우는 집은 겨울에 손이 안 튼대."},
+  {no:"T-008",name:"실타래쥐",g:1,where:"창고 · 재봉 공방 · 장비 창고",look:"털 대신 엉킨 실로 덮인 쥐.",habit:"실과 끈을 모아 둥지를 짓는다. 매듭을 풀면 화를 낸다.",deal:"무해하지만 물건을 훔친다. 키우는 건 금지.",stone:"잔석 · 흰 실빛",quote:"장비 창고 끈이 자꾸 없어지는 건 실타래쥐 짓이야."},
+  {no:"S-001",name:"응달",g:2,where:"정화소 뒤편 · 그늘진 골목",look:"바닥에 고인 그림자. 해가 들어도 마르지 않는다.",habit:"해제하고 버린 저주가 고인 것. 밟은 사람의 기운을 조금씩 빼앗는다.",deal:"해제자가 판독해 걷어 낸다. 피해 걸을 것.",stone:"연석 · 먹빛",quote:"그 골목은 한여름에도 발이 시려."},
+  {no:"S-002",name:"헛손",g:2,where:"정화소 뒷골목 · 클리닉 주변",look:"보이지 않는다. 손 모양의 서늘한 기척만 있다.",habit:"지나가는 사람 어깨를 툭 친다. 뒤돌아보면 아무도 없다.",deal:"해제자가 판독하면 흩어진다.",stone:"연석 · 희미한 흰빛",quote:"뒤돌아보면 아무도 없어. 근데 어깨는 축축해."},
+  {no:"S-003",name:"귓속말",g:2,where:"클리닉 대기실 · 밤의 침실",look:"보이지 않는다. 귓가의 숨소리로만 온다.",habit:"덜어 낸 저주의 주인이 했던 말을 속삭인다. 듣는 사람은 그게 자기 생각인 줄 안다.",deal:"곁에서 이름을 불러 주면 흩어진다.",stone:"연석 · 옅은 보랏빛",quote:"요즘 자꾸 누가 '그만둬'라고 말하는 것 같아."},
+  {no:"S-004",name:"길잃음",g:2,where:"시장 골목 · 숲길 · 지하 수로",look:"안개 같은 얇은 막.",habit:"익숙한 길을 낯설게 만든다. 같은 모퉁이를 세 번 돌게 한다.",deal:"눈을 감고 열 걸음 걸으면 빠져나온다는 말이 있다.",stone:"연석 · 흐린 흰빛",quote:"라벨 토박이도 길잃음 끼면 집을 못 찾아."},
+  {no:"S-005",name:"녹슨 저울",g:2,where:"관청 지하 · 버려진 전당포",look:"녹슨 접시저울 모양으로 굳은 덩어리.",habit:"가까이 온 사람의 저주 무게를 단다. 무거운 쪽으로 기울며 끼익 운다.",deal:"무해하지만 감정사들이 싫어한다. 판정이 흐려진다.",stone:"연석 · 녹빛",quote:"저울이 울면 그 사람 저주가 무겁다는 뜻이래."},
+  {no:"S-006",name:"빈 껍질",g:2,where:"정화소 폐기장 · 클리닉 뒷마당",look:"사람 모양의 얇은 허물.",habit:"덜어 낸 저주가 주인 모양을 흉내 내다 굳었다. 가끔 주인의 버릇을 따라 한다.",deal:"불에 태우면 사라진다.",stone:"연석 · 회백색",quote:"버린 허물이 내 걸음걸이로 걸어가더라."},
+  {no:"S-007",name:"거울얼룩",g:2,where:"유리창 · 물웅덩이 · 거울",look:"거울 속에만 비치는 얼룩.",habit:"비친 사람의 얼굴에 지친 표정을 덧씌운다. 오래 보면 정말로 지친다.",deal:"거울을 덮어 두면 다른 곳으로 옮겨 간다.",stone:"연석 · 은빛",quote:"아침에 거울 보면 내가 나보다 늙어 보여."},
+  {no:"H-001",name:"채귀",g:3,where:"미납지 · 던전 독촉층",look:"장부를 든 긴 그림자. 얼굴 자리에 숫자가 흐른다.",habit:"이름을 불러 빚을 셈한다. 셈이 끝난 사람은 기력을 빼앗긴다.",deal:"토벌대 한 팀. 이름을 대답하지 말 것.",stone:"독석 · 검붉은빛",quote:"연체 미납지에서 채귀가 나왔다니, 판정관 또 오판했네."},
+  {no:"H-002",name:"서리아귀",g:3,where:"노스마치 성벽 아래 · 겨울 던전",look:"서리로 뒤덮인 마른 몸. 입이 배까지 찢어져 있다.",habit:"체온을 먹는다. 지나간 자리에 서리꽃이 핀다.",deal:"토벌대 한 팀. 불 계열이 유리하다.",stone:"독석 · 푸른 흰빛",quote:"서리꽃 핀 골목엔 들어가지 마."},
+  {no:"H-003",name:"이름먹이",g:3,where:"던전 독촉층 · 노스마치 네임월 부근",look:"이름콩이 자란 것. 몸에 다른 사람의 이름이 새겨져 있다.",habit:"이름을 먹는다. 먹힌 사람은 자기 이름을 잊는다.",deal:"토벌대 한 팀. 이름을 부르지 말 것.",stone:"독석 · 잿빛",prev:"이름콩",quote:"네임월에 이름이 하나씩 지워지고 있대."},
+  {no:"H-004",name:"대신앓이",g:3,where:"회복동 근처 · 병실 · 던전",look:"상처투성이 사람 모양. 상처가 몸 위를 계속 옮겨 다닌다.",habit:"누군가의 아픔을 빼앗아 제 몸에 옮긴다. 대신 그 사람의 기억 하나를 가져간다.",deal:"토벌대 한 팀. 치유 계열을 먼저 노린다.",stone:"독석 · 핏빛",quote:"아픈 게 사라졌는데, 뭘 잊었는지 모르겠어."},
+  {no:"H-005",name:"꼭두",g:3,where:"축제 뒤 광장 · 버려진 극장 · 던전",look:"실에 매달린 나무 인형.",habit:"사람을 보이지 않는 실로 묶어 같은 동작을 되풀이하게 한다.",deal:"토벌대 한 팀. 실을 끊으면 풀려난다.",stone:"독석 · 나뭇빛",quote:"광장에서 혼자 계속 절하는 사람을 봤어."},
+  {no:"J-001",name:"불꺼진 자",g:4,where:"성벽 너머 · 압류층",look:"재로 된 사람 모양. 가슴에 꺼진 불씨가 박혀 있다.",habit:"온기를 찾아 걷는다. 닿는 것을 차갑게 식힌다. <span class='rd' style='width:7em'></span>",deal:"토벌대 여러 팀.",stone:"압석",quote:"그건 춥다고 우는 것 같았어."},
+  {no:"J-002",name:"지워진 자",g:4,where:"성벽 너머 · 압류층",look:"윤곽만 있다.",habit:"보는 사람의 기억에서 자기를 지운다. <span class='rd' style='width:8em'></span>",deal:"토벌대 여러 팀.",stone:"압석",quote:"분명 셋이 들어갔는데 둘만 기억나."},
+  {no:"J-003",name:"늦게 오는 자",g:4,where:"압류층 · 회수층",look:"<span class='rd' style='width:9em'></span>",habit:"언제나 한 박자 늦게 도착한다. <span class='rd' style='width:7em'></span>",deal:"토벌대 여러 팀.",stone:"압석",quote:"도망쳤다고 생각할 때 와."},
+  {no:"J-004",name:"듣는 자",g:4,where:"압류층 · 성벽 너머",look:"<span class='rd' style='width:9em'></span>",habit:"회수된 차주의 잔해. <span class='rd' style='width:8em'></span>",deal:"토벌대 여러 팀.",stone:"압석",quote:"그건 대답하지 않아. 듣기만 해."},
+  {no:"A-001",name:"장부지기",g:5,lock:true,frag:"DATVR"},
+  {no:"A-002",name:"내리는 손",g:5,lock:true},
+  {no:"A-003",name:"선대",g:5,lock:true}
+];
+
+/* ===== 지도 ===== */
+const GEO = {"REGIONS": [{"id": "zenith", "name": "제니스", "en": "zenith", "x": 50, "y": 6, "open": false, "inner": false}, {"id": "ashfield", "name": "애쉬필드", "en": "ashfield", "x": 50, "y": 17, "open": false}, {"id": "overdue", "name": "오버듀", "en": "overdue", "x": 50, "y": 28, "open": false}, {"id": "north", "name": "노스마치", "en": "north march", "x": 50, "y": 42, "open": true}, {"id": "meridian", "name": "메리디안", "en": "meridian", "x": 50, "y": 60, "open": true}, {"id": "west", "name": "웨스트할로우", "en": "west hollow", "x": 17, "y": 60, "open": false}, {"id": "east", "name": "이스트리치", "en": "east reach", "x": 83, "y": 60, "open": false}, {"id": "lowwater", "name": "로우워터", "en": "lowwater", "x": 50, "y": 78, "open": false}, {"id": "sea", "name": "타이드 해", "en": "tithe sea", "x": 50, "y": 93, "open": false}, {"id": "beyond", "name": "국경 너머", "en": "beyond", "x": 92, "y": 44, "open": false, "inner": false}], "ROADS": [["zenith", "ashfield"], ["ashfield", "overdue"], ["overdue", "north"], ["north", "meridian"], ["meridian", "west"], ["meridian", "east"], ["meridian", "lowwater"], ["lowwater", "sea"], ["east", "beyond"]], "PLACES": {"meridian": {"places": [{"id": "ashhill", "name": "애쉬 힐", "en": "Ash Hill", "tag": "창립 가문의 언덕", "x": 50, "y": 14, "open": false, "desc": "창립 가문의 저택이 선 언덕", "spots": [{"name": "애쉬그레이브 저택", "desc": "높은 담장, 창문이 적은 저택. 늘 조용하다"}, {"name": "힐사이드 예배당", "en": "Hillside Chapel", "desc": "가문 묘지가 딸린 작은 예배당. 일찍 죽은 당주들이 잠들어 있다"}]}, {"id": "ledger", "name": "레저 스퀘어", "en": "Ledger Square", "tag": "관청가", "x": 50, "y": 40, "open": true, "desc": "기둥 늘어선 관청 광장. 바닥에 거대한 시계 문양", "spots": [{"name": "레저 광장", "desc": "기둥이 늘어선 관청 광장. 바닥에 거대한 시계 문양"}, {"name": "국립 기록관", "en": "National Archive", "desc": "옛 지도와 가문 기록, 등록 대장이 보관된 곳. 열람에는 허가가 필요하다"}, {"name": "디센트국 출장소", "desc": "등록증 검문과 갱신만 하는 작은 창구"}, {"name": "센트럴 역", "en": "Central Station", "desc": "사방 철도가 출발하는 수도의 역. 노스라인 승강장이 가장 붐빈다"}]}, {"id": "greylane", "name": "그레이 레인", "en": "Grey Lane", "tag": "무면허 거리", "x": 20, "y": 36, "open": true, "desc": "면허 없는 해제자들이 숨어드는 뒷골목", "spots": [{"name": "나이트 클리닉", "en": "Night Clinic", "desc": "밤에만 여는 무면허 진료소. 간판이 없다. 문 앞 등불이 켜져 있으면 연 날이다"}, {"name": "브로커 사무실", "desc": "봉인사와 전이사를 이어 주는 거간꾼들. 구슬 이야기는 여기서 값이 매겨진다"}, {"name": "약팔이 골목", "desc": "저주의 느낌만 잠시 없애 주는 약을 파는 노점들. 효과는 반쯤 기분 탓"}, {"name": "감찰부 분소", "desc": "리미션 하우스 감찰부가 내려와 있는 작은 사무소. 무면허 단속은 여기서 나간다"}]}, {"id": "bright", "name": "브라이트마켓", "en": "Brightmarket Street", "tag": "상점가", "x": 80, "y": 38, "open": true, "desc": "유리 지붕 아케이드. 짤랑이 소리가 가득하다", "spots": [{"name": "유리 지붕 아케이드", "desc": "짤랑이 장신구 노점과 저주 보험 광고판이 늘어선 상점가. 중앙 분수 아래 바닥에 오래된 문양"}, {"name": "글린트 공방", "en": "Glint Atelier", "desc": "이자석을 박은 장신구를 만들어 파는 공방. 가림 반지, 경보 귀걸이, 길잡이 펜던트가 진열장에 반짝인다. 맞춤 주문도 받는다"}, {"name": "레드 앤빌", "en": "Red Anvil", "desc": "이자석 무기를 벼리는 대장간. 칼날, 화살촉, 탄환, 너클까지. 재료를 가져오면 값을 깎아 준다"}, {"name": "글라스하우스", "en": "Glasshouse", "desc": "유리 온실 찻집. 수도 사람들의 약속 장소"}]}, {"id": "ravel", "name": "라벨", "en": "Ravel", "tag": "남쪽 끝 서민 동네", "x": 30, "y": 80, "open": true, "desc": "수도 남쪽 끝 서민 동네. 골목 안쪽엔 약초 연기", "spots": [{"name": "라벨 시장 골목", "desc": "좁은 비탈길에 빨랫줄과 노점이 늘어선 시장. 싼 국숫집과 수리점"}, {"name": "오필 선생의 약초방", "desc": "은퇴한 정화사가 동네 사람들을 봐주는 작은 진료소"}, {"name": "골목 안쪽 노점 거리", "desc": "무면허 해제자와 약팔이 노점이 섞여 있다"}, {"name": "골목 끝 빈터", "desc": "아이들 놀이터. 바닥에 이끼 낀 오래된 문양"}]}], "links": [["ashhill", "ledger"], ["ledger", "greylane"], ["ledger", "bright"], ["ledger", "ravel"], ["greylane", "ravel"]]}, "north": {"places": [{"id": "northgate", "name": "노스 게이트", "x": 50, "y": 8, "open": false, "desc": "오버듀로 나가는 유일한 공식 출입문"}, {"id": "latchgate", "name": "래치게이트", "x": 50, "y": 28, "open": true, "desc": "성벽 요새. 디센트국 본청과 워든 코어 본부"}, {"id": "ironyard", "name": "아이언야드", "x": 18, "y": 30, "open": false, "desc": "훈련장과 장비 창고"}, {"id": "mending", "name": "회복동", "x": 82, "y": 30, "open": false, "desc": "토벌대 치료소. 공식 완화사 상주"}, {"id": "shutter", "name": "셔터가", "x": 30, "y": 52, "open": false, "desc": "성벽 그림자 아래 가장 싼 골목"}, {"id": "namewall", "name": "네임월", "x": 12, "y": 66, "open": false, "desc": "명단에서 빠진 차주들의 이름이 새겨진 벽"}, {"id": "guild", "name": "길드 로우", "en": "Guild Row", "tag": "해제자 거리", "x": 64, "y": 56, "open": true, "desc": "리미션 하우스 본관과 면허 클리닉 거리", "spots": [{"name": "리미션 하우스", "en": "Remission House", "desc": "면허 발급과 등록, 등급 판정. 로비에 등급별 정화사 명단이 걸려 있다"}, {"name": "화이트 클리닉", "en": "White Clinic", "desc": "1·2급 정화사가 일하는 고급 클리닉. 예약이 몇 달씩 밀린다"}, {"name": "매입소", "desc": "이자석을 사들이는 창구. 성벽 너머에서 돌아온 토벌대가 줄을 선다"}, {"name": "파견 대기실", "desc": "워든 코어와 계약한 해제자들이 출동 호출을 기다리는 곳"}]}, {"id": "bellst", "name": "벨스트리트", "x": 84, "y": 74, "open": true, "desc": "기울어진 간판의 상점가. 번 앤 브루"}, {"id": "rowside", "name": "로우사이드", "x": 46, "y": 86, "open": true, "desc": "햇빛 드는 연립주택가"}], "links": [["northgate", "latchgate"], ["latchgate", "ironyard"], ["latchgate", "mending"], ["latchgate", "shutter"], ["latchgate", "guild"], ["guild", "mending"], ["guild", "bellst"], ["shutter", "namewall"], ["bellst", "rowside"], ["shutter", "rowside"]]}, "overdue": {"places": [{"id": "gateroad", "name": "게이트 로드", "x": 50, "y": 84, "open": false, "desc": "노스 게이트에서 이어진 출동로"}, {"id": "ruin", "name": "무너진 마을", "x": 28, "y": 54, "open": false, "desc": "이가 빠진 톱니 문양이 남은 옛 마을"}, {"id": "pits", "name": "던전 입구 지대", "x": 72, "y": 48, "open": false, "desc": "구덩이처럼 꺼진 입구들"}, {"id": "glowwood", "name": "빛 안개 숲", "x": 50, "y": 18, "open": false, "desc": "줄기가 빛나는 뒤틀린 숲"}], "links": [["gateroad", "ruin"], ["gateroad", "pits"], ["ruin", "glowwood"], ["pits", "glowwood"]]}, "ashfield": {"places": [{"id": "ashplain", "name": "재의 들판", "x": 50, "y": 74, "open": false, "desc": "재 덮인 땅에 서리가 꽃처럼 핀다"}, {"id": "molten", "name": "녹은 문양", "x": 30, "y": 36, "open": false, "desc": "녹아내려 뭉개진 오래된 문양"}, {"id": "statues", "name": "굳은 형체들", "x": 72, "y": 34, "open": false, "desc": "그 자리에 굳어버린 것들"}], "links": [["ashplain", "molten"], ["ashplain", "statues"]]}, "west": {"places": [{"id": "pass", "name": "할로우 패스", "x": 84, "y": 60, "open": false, "desc": "수도에서 이어지는 좁은 산길"}, {"id": "hollows", "name": "할로우즈", "x": 56, "y": 72, "open": false, "desc": "지도에 없는 숲속 마을들"}, {"id": "oldrite", "name": "올드라이트 계곡", "x": 32, "y": 46, "open": false, "desc": "헤지 가문 고택과 동심원 돌"}, {"id": "grace", "name": "그레이스 산", "x": 22, "y": 16, "open": false, "desc": "교단의 흰 석조 성지"}], "links": [["pass", "hollows"], ["hollows", "oldrite"], ["oldrite", "grace"], ["pass", "grace"]]}, "east": {"places": [{"id": "vitrea", "name": "비트레아", "x": 42, "y": 42, "open": false, "desc": "하늘을 비추는 유리 탑 도시"}, {"id": "prism", "name": "프리즘 캠퍼스", "x": 24, "y": 74, "open": false, "desc": "해제자 양성 기관이자 면허 시험장"}, {"id": "border", "name": "이스트 보더", "x": 82, "y": 50, "open": false, "desc": "국경 검문소와 감시탑. 너머로는 아무도 넘어가지 못한다"}], "links": [["vitrea", "prism"], ["vitrea", "border"]]}, "lowwater": {"places": [{"id": "lowmere", "name": "로우미어", "x": 40, "y": 14, "open": false, "desc": "물 고인 골목과 잠긴 폐공장"}, {"id": "undertow", "name": "언더토우", "x": 16, "y": 32, "open": false, "desc": "옛 하수도를 이은 지하 암시장"}, {"id": "siltworks", "name": "실트웍스", "x": 70, "y": 32, "open": false, "desc": "이자석 정제 공장"}, {"id": "glimmer", "name": "글리머포트", "x": 50, "y": 60, "open": false, "desc": "하얀 벽과 파란 차양의 관광 항구"}, {"id": "glowbeach", "name": "글로우 비치", "x": 22, "y": 84, "open": false, "desc": "밤마다 빛나는 해변"}, {"id": "lantern", "name": "랜턴 피어", "x": 54, "y": 88, "open": false, "desc": "등불나방이 모이는 부두"}, {"id": "saltdock", "name": "솔트독", "x": 84, "y": 72, "open": false, "desc": "녹슨 크레인의 낡은 화물항"}], "links": [["lowmere", "undertow"], ["lowmere", "siltworks"], ["siltworks", "glimmer"], ["glimmer", "glowbeach"], ["glimmer", "lantern"], ["glimmer", "saltdock"]]}, "sea": {"places": [{"id": "coast", "name": "연안", "x": 50, "y": 30, "open": false, "desc": "밤이면 청록빛으로 빛나는 얕은 바다"}, {"id": "farsea", "name": "먼바다", "x": 50, "y": 76, "open": false, "desc": "빛나지 않는 구역"}], "links": [["coast", "farsea"]]}}, "HUB": {"meridian": "센트럴 역", "north": "래치게이트", "lowwater": "글리머포트", "west": "할로우 패스", "east": "비트레아", "overdue": "게이트 로드", "ashfield": "재의 들판", "sea": "연안"}, "LINES": [{"name": "노스라인", "a": "meridian", "b": "north", "zone": "north", "h": 6, "weak": {"버스트": "폐쇄", "전면 검문": "지연"}}, {"name": "아이언 로드", "a": "meridian", "b": "north", "zone": "north", "h": 10, "weak": {"폭풍": "폐쇄", "흘림것 습격": "폐쇄", "흘림것 출몰": "지연"}}, {"name": "웨이스톤 트레일", "a": "meridian", "b": "north", "zone": "north", "h": 16, "weak": {"폭우": "지연", "폭풍": "폐쇄", "흘림것 출몰": "폐쇄"}}, {"name": "코스트라인", "a": "meridian", "b": "lowwater", "zone": "lowwater", "h": 5, "weak": {"폭풍": "폐쇄", "버스트": "지연"}}, {"name": "실트 로드", "a": "meridian", "b": "lowwater", "zone": "lowwater", "h": 9, "weak": {"폭우": "지연", "흘림것 습격": "폐쇄"}}, {"name": "드레인", "a": "meridian", "b": "lowwater", "zone": "lowwater", "h": 7, "weak": {"폭우": "폐쇄", "흘림것 출몰": "지연"}}, {"name": "할로우 패스", "a": "meridian", "b": "west", "zone": "west", "h": 8, "weak": {"폭풍": "폐쇄", "전면 검문": "지연"}}, {"name": "필그림스 웨이", "a": "meridian", "b": "west", "zone": "west", "h": 12, "weak": {"흘림것 습격": "폐쇄"}}, {"name": "미스트 트랙", "a": "meridian", "b": "west", "zone": "west", "h": 14, "weak": {"폭우": "지연", "흘림것 출몰": "폐쇄"}}, {"name": "프리즘 익스프레스", "a": "meridian", "b": "east", "zone": "east", "h": 3, "weak": {"버스트": "폐쇄", "전면 검문": "지연"}}, {"name": "이스트 하이웨이", "a": "meridian", "b": "east", "zone": "east", "h": 8, "weak": {"폭풍": "지연", "흘림것 습격": "폐쇄"}}, {"name": "올드 서베이 라인", "a": "meridian", "b": "east", "zone": "east", "h": 15, "weak": {"폭우": "지연", "흘림것 출몰": "폐쇄"}}, {"name": "노스 게이트 출동로", "a": "north", "b": "overdue", "zone": "overdue", "h": 4, "need": "워든", "weak": {"폭풍": "지연", "버스트": "폐쇄"}}, {"name": "재의 길", "a": "overdue", "b": "ashfield", "zone": "ashfield", "h": 10, "need": "워든", "weak": {"폭풍": "폐쇄", "흘림것 습격": "폐쇄", "흘림것 출몰": "지연"}}, {"name": "연안 페리", "a": "lowwater", "b": "sea", "zone": "sea", "h": 2, "weak": {"폭풍": "폐쇄", "폭우": "지연"}}, {"name": "이스트 보더", "a": "east", "b": "beyond", "zone": "east", "h": 0, "shut": "넘어갈 수 없다"}]};
+const RINFO = {
+  meridian: { line: "나라의 중심 · 수도권", body: "완만한 구릉 위의 분지 도시. 흰 석재와 유리, 오래된 석조 관청이 섞여 있다. 등록증 검문이 가장 잦다. 밤에는 별 사이로 북쪽으로 흐르는 빛줄기가 보인다. 사람들은 '별이 돌아간다'고 부른다." },
+  north: { line: "성벽 아래 북쪽 경계", body: "춥고 높은 땅. 래치게이트 성벽 요새에 디센트국 본청과 워든 코어 본부가 있다. 곁의 길드 로우에는 해제자를 맡는 리미션 하우스 본관이 있다. 성벽 너머로 가는 공식 길은 노스 게이트 하나뿐이다." },
+  overdue: { line: "성벽 너머 · 출입 제한", body: "무너진 마을과 던전 입구가 몰린 땅. 워든 코어의 출동로로만 들어갈 수 있다." },
+  ashfield: { line: "오버듀 너머 · 출입 제한", body: "재 덮인 들판. 아주 오래전 무언가가 무너진 자리라고 전해진다." },
+  west: { line: "산악 변방", body: "할로우 산맥의 좁은 산길과 지도에 없는 숲속 마을들. 안개 계곡에는 오래된 가문이, 그레이스 산 꼭대기에는 교단의 흰 석조 성지가 있다." },
+  east: { line: "연구 권역", body: "하늘을 비추는 유리 탑 도시 비트레아와 해제자를 길러 내는 프리즘 캠퍼스. 동쪽 끝은 아무도 넘지 못하는 국경이다." },
+  lowwater: { line: "남쪽 저지대", body: "낮고 습한 땅. 물 고인 골목과 이자석 정제 공장, 하얀 벽의 관광 항구, 옛 하수도를 이은 지하 암시장이 한 권역에 있다." },
+  sea: { line: "남쪽 바다", body: "밤이면 청록빛으로 빛나는 얕은 연안. 그 너머 먼바다는 빛나지 않는다." }
+};
+const SEALED_REGION = { zenith: "사람의 길로는 닿지 않는다.", beyond: "국경 너머. 아무도 넘어가지 못한다." };
+
+/* ===== 인장 ===== */
+const HINTS = [
+  "인장은 오래된 라틴의 말만 듣는다. 이 나라의 셈을 세 마디로 새겨라.",
+  "그 셈은 이렇다. 주어진 것은, 돌려받는다.",
+  "로마의 돌에는 U가 없다. 그 자리에 V를 새긴다.",
+  "세 마디는 열람실에 흩어져 있다. 광장의 바닥, 기록되지 않은 장부, 그리고 맨 끝의 거울."
+];
+const SEAL_HASH = "fa497d594baf06f85e5a5719b57407838a35b812bcbc4a19f1da32f0380fb2ed";
+
+/* ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s);
+const ov = $("#ov"), holo = $("#holo");
+const corners = '<i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><button class="x" aria-label="닫기">×</button>';
+function show(html) {
+  holo.innerHTML = corners + '<div class="hin">' + html + '</div>';
+  holo.style.animation = "none"; void holo.offsetWidth; holo.style.animation = "";
+  ov.classList.add("on"); document.body.classList.add("lock");
+}
+function close() { ov.classList.remove("on"); document.body.classList.remove("lock"); }
+ov.addEventListener("click", e => { if (e.target === ov || e.target.closest(".x")) close(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+/* 묶음 창 (탭) */
+function tiles(el, key) {
+  $(el).innerHTML = SETS[key].map((x, i) => `<button class="tile" data-set="${key}" data-i="${i}"><b>${x.t}</b><span class="en">${x.en}</span><p>${x.tip}</p></button>`).join("");
+}
+function openSet(key, i) {
+  const list = SETS[key], x = list[i];
+  show(`<div class="hd"><span class="en">${x.en}</span><span class="en">${i + 1} / ${list.length}</span></div>
+    <div class="tabs">${list.map((y, k) => `<button data-set="${key}" data-i="${k}" class="${k === i ? "on" : ""}">${y.t}</button>`).join("")}</div>
+    <h3>${x.t}</h3><div class="bd">${x.body}</div>`);
+}
+tiles("#t-rules", "rules"); tiles("#t-vessel", "vessel"); tiles("#t-pearl", "pearl"); tiles("#t-dungeon", "dungeon");
+
+/* 세력 */
+$("#t-hands").innerHTML = HANDS.map((h, i) => `<button class="tile" data-hand="${i}"><b>${h.t}</b><span class="en">${h.en}</span><p>${h.tip}</p></button>`).join("");
+const P = id => PEOPLE.find(p => p.id === id);
+function openHand(i) {
+  const h = HANDS[i];
+  const who = h.who.map(P).filter(Boolean);
+  show(`<div class="hd"><span class="en">${h.en}</span><span class="en">Hands</span></div>
+    <h3>${h.t}</h3><p class="sub">${h.where}</p>
+    <div class="bd">${h.body}${who.length ? `<p style="margin-top:14px;color:var(--y);font-size:12px">기록된 사람</p><div class="chipl">${who.map(p => `<button data-person="${p.id}">${p.name}</button>`).join("")}</div>` : ""}</div>`);
+}
+
+/* 인물 */
+const pimg = p => IMG.people[p.id] || p.img || "";
+$("#cast").innerHTML = GROUPS.map(([g, label]) => {
+  const list = PEOPLE.filter(p => p.g === g);
+  const secs = [...new Set(list.map(p => p.sec))];
+  return secs.map(s => `<div class="grp">${g === "warden" ? s : label}</div><div class="cast">${list.filter(p => p.sec === s).map(p => `
+    <button class="pc" data-person="${p.id}"><span class="ph"><i class="sil"></i>${pimg(p) ? `<img src="${pimg(p)}" alt="" loading="lazy"${OE}>` : ""}</span>
+    <span class="nm"><b>${p.name}</b><span>${p.tag}</span></span></button>`).join("")}</div>`).join("");
+}).join("") + `<div class="grp">아직 열리지 않은 이름</div><div class="cast">${SEALED.map((t, i) => `
+  <button class="pc sealed" data-sealed="${i}"><span class="ph"><i class="sil"></i></span><span class="nm"><b></b><span>${t}</span></span></button>`).join("")}</div>`;
+
+function profile(p, secret) {
+  const img = secret ? p.img : pimg(p);
+  const kv = [
+    p.age ? ["나이", p.age + (/\d$/.test(p.age) ? "세" : "")] : null,
+    ["소속", p.role],
+    p.ab ? ["능력", p.ab + (p.kind ? ` · ${p.kind}` : "")] : null,
+    p.abd ? ["", p.abd] : null,
+    p.look ? ["외형", p.look] : null
+  ].filter(Boolean);
+  show(`<div class="hd"><span class="en">${secret ? "File No. ----" : "Record · " + p.en}</span>${secret ? '<span class="stamp">극비</span>' : `<span class="en">${p.sec}</span>`}</div>
+    <div class="bd row">
+      <div class="pl tall"><i class="sil"></i>${img ? `<img src="${img}" alt=""${OE}>` : ""}</div>
+      <div>
+        <h3>${p.name}<small>${p.en}</small></h3><p class="sub">${p.tag}</p>
+        <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+        ${p.tr && p.tr.length ? `<ul class="tr" style="margin-top:12px">${p.tr.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}
+      </div>
+    </div>
+    ${p.q ? `<div class="bd quote">“${p.q}”</div>` : ""}`);
+}
+function openSealed(i) {
+  show(`<div class="hd"><span class="en">Record · ----</span><span class="stamp">열람 불가</span></div>
+    <h3><span class="rd" style="width:3.2em"></span></h3><p class="sub">${SEALED[i]}</p>
+    <div class="bd"><p>리엔의 누구도 본 적이 없다.</p><p><span class="rd" style="width:100%"></span></p><p><span class="rd" style="width:64%"></span></p></div>`);
+}
+
+/* 제야 */
+function openJeya() {
+  show(`<div class="hd"><span class="en">File No. ----</span><span class="stamp">극비</span></div>
+    <h3>출처 불명</h3><p class="sub">열람실 장부에 등록되지 않은 문서</p>
+    <div class="bd"><p>세간과 디센트국은 한 사람의 소행이라 믿는다. 이 문서는 여럿이라고 적는다. 스스로를 <b style="color:#fff">제야</b>라 부른다.</p>
+    <div class="who">${JEYA.map(j => `<button data-jeya="${j.id}"><b>${j.name}</b><span>${j.tag}</span></button>`).join("")}</div>
+    <p class="quote">목적: <span class="rd" style="width:12em"></span></p></div>`);
+}
+
+/* 흘림것 */
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const cho = s => [...s].map(c => { const k = c.charCodeAt(0) - 0xac00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join("");
+const norm = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, "").toLowerCase();
+let grade = 0;
+const grid = $("#grid"), q = $("#q");
+$("#chips").innerHTML = ["전체", ...GRADES.map(g => g + "급")].map((t, i) => `<button class="chip${i === 0 ? " on" : ""}" data-g="${i}">${t}</button>`).join("");
+$("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; grade = +b.dataset.g; document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b)); draw(); });
+q.addEventListener("input", draw);
+function hit(m, v) {
+  if (!v) return true;
+  const n = norm(v);
+  if (/^[ㄱ-ㅎ\s]+$/.test(v)) return cho(norm(m.name)).includes(n);
+  return [m.name, m.where, m.habit, m.look].some(f => norm(f).includes(n));
+}
+const splate = m => `<span class="none en">${m.lock ? "Sealed" : "No plate"}</span>` + (IMG.spill[m.no] ? `<img src="${IMG.spill[m.no]}" alt=""${OE}>` : "");
+function draw() {
+  const list = SPILL.filter(m => (!grade || m.g === grade) && hit(m, q.value.trim()));
+  $("#cnt").textContent = `${list.length} / ${SPILL.length}`;
+  grid.innerHTML = list.length ? list.map(m => `
+    <button class="card${m.lock ? " lock" : ""}" data-spill="${m.no}">
+      <span class="plate"><span class="no en">${m.no}</span>${splate(m)}</span>
+      <span class="nm"><b>${m.name}</b><span class="gr g${m.g}">${GRADES[m.g - 1]}</span></span>
+    </button>`).join("") : `<div class="empty">판정 기록이 없다.</div>`;
+}
+draw();
+function openSpill(key) {
+  const m = SPILL.find(x => x.no === key || x.name === key);
+  if (!m) return;
+  if (m.lock) {
+    show(`<div class="hd"><span class="en">Record ${m.no}</span><span class="stamp">열람 제한</span></div>
+      <h3>${m.name}</h3><p class="sub">${GRADES[m.g - 1]}급 · 기록 없음</p>
+      <div class="bd"><p><span class="rd" style="width:100%"></span></p><p><span class="rd" style="width:72%"></span>${m.frag ? `<span class="frag">${m.frag}</span>` : ""}</p><p>이 등급의 기록은 열람 등급이 부족하다.</p></div>`);
+    return;
+  }
+  const link = n => `<button class="lnk" data-spill="${n}">${n}</button>`;
+  const line = m.next ? `${m.name} → ${link(m.next)}` : m.prev ? `${link(m.prev)} → ${m.name}` : "";
+  show(`<div class="hd"><span class="en">Record ${m.no}</span><span class="en">Tier ${["I","II","III","IV","V"][m.g - 1]}</span></div>
+    <div class="bd row">
+      <div class="pl"><span class="en">No plate</span>${IMG.spill[m.no] ? `<img src="${IMG.spill[m.no]}" alt=""${OE}>` : ""}</div>
+      <div><h3>${m.name}</h3><p class="sub">${GRADES[m.g - 1]}급 · ${m.where}</p>
+        <dl class="kv"><dt>생김새</dt><dd>${m.look}</dd><dt>습성</dt><dd>${m.habit}</dd><dt>대처</dt><dd>${m.deal}</dd><dt>이자석</dt><dd>${m.stone}</dd>${line ? `<dt>계보</dt><dd>${line}</dd>` : ""}</dl>
+      </div>
+    </div>
+    <div class="bd quote">목격담 · “${m.quote}”</div>`);
+}
+
+/* 지도 */
+const R = id => GEO.REGIONS.find(r => r.id === id);
+(function world() {
+  const box = $("#world");
+  const lines = GEO.ROADS.map(([a, b]) => { const A = R(a), B = R(b); return A && B ? `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>` : ""; }).join("");
+  box.innerHTML = (IMG.map.world ? `<img class="bg" src="${IMG.map.world}" alt=""${OE}>` : "") +
+    `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>` +
+    GEO.REGIONS.map(r => {
+      const sealed = SEALED_REGION[r.id];
+      const st = IMG.sticker[r.id];
+      return `<button class="node${sealed ? " locked" : ""}" data-region="${r.id}" style="left:${r.x}%;top:${r.y}%">${st && !sealed ? `<img class="st" src="${st}" alt="" onerror="this.outerHTML='<i class=pin></i>'">` : '<i class="pin"></i>'}<b>${sealed && r.id === "zenith" ? "???" : r.name}</b></button>`;
+    }).join("");
+})();
+function routesOf(id) {
+  return GEO.LINES.filter(l => l.a === id || l.b === id).map(l => {
+    const other = R(l.a === id ? l.b : l.a);
+    const note = l.shut ? "넘어갈 수 없다" : l.need ? "워든 코어 전용" : `약 ${l.h}시간`;
+    return `<tr><td>${l.name}</td><td>${other ? other.name : ""}</td><td>${note}</td></tr>`;
+  }).join("");
+}
+function openRegion(id) {
+  const r = R(id);
+  if (SEALED_REGION[id]) {
+    show(`<div class="hd"><span class="en">${r.en}</span><span class="stamp">측량 불가</span></div>
+      <h3>${id === "zenith" ? '<span class="rd" style="width:3.4em"></span>' : r.name}</h3>
+      <div class="bd"><p>${SEALED_REGION[id]}</p></div>`);
+    return;
+  }
+  const info = RINFO[id] || { line: "", body: "" };
+  const data = GEO.PLACES[id];
+  const places = data ? data.places : [];
+  const pos = {}; places.forEach(p => pos[p.id] = p);
+  const links = data && data.links ? data.links.map(([a, b]) => pos[a] && pos[b] ? `<line x1="${pos[a].x}" y1="${pos[a].y}" x2="${pos[b].x}" y2="${pos[b].y}"/>` : "").join("") : "";
+  const mini = places.length ? `<div class="mini">${IMG.map[id] ? `<img class="bg" src="${IMG.map[id]}" alt=""${OE}>` : ""}<svg viewBox="0 0 100 100" preserveAspectRatio="none">${links}</svg>${places.map(p => `<button class="mn" data-pl="${p.id}" style="left:${p.x}%;top:${p.y}%">${IMG.sticker[p.id] ? `<img src="${IMG.sticker[p.id]}" alt="" onerror="this.outerHTML='<i></i>'">` : "<i></i>"}<b>${p.name}</b></button>`).join("")}</div>` : "";
+  const rows = places.map(p => p.spots && p.spots.length
+    ? `<details data-row="${p.id}"><summary>${p.name}${p.tag ? ` <span style="color:rgba(255,236,180,.65);font-size:12px">· ${p.tag}</span>` : ""}</summary>${p.spots.map(s => `<p><b style="color:#fff">${s.name}</b>${s.en ? ` <span class="en" style="font-size:9px;color:rgba(255,236,180,.55)">${s.en}</span>` : ""}<br>${s.desc}${s.name === "레저 광장" ? '<span class="frag">QVOD</span>' : ""}</p>`).join("")}</details>`
+    : `<details data-row="${p.id}"><summary>${p.name}</summary><p>${p.desc}</p></details>`).join("");
+  const rt = routesOf(id);
+  show(`<div class="hd"><span class="en">${r.en}</span><span class="en">Survey</span></div>
+    <h3>${r.name}</h3><p class="sub">${info.line}</p>
+    <div class="bd"><p>${info.body}</p>${mini}${rows}
+    ${rt ? `<p style="margin-top:16px;color:var(--y);font-size:12px">가는 길</p><table><tr><th>노선</th><th>잇는 곳</th><th>걸리는 시간</th></tr>${rt}</table>` : ""}</div>`);
+}
+
+/* 인장 */
+let hintN = 0;
+const hintsEl = $("#hints");
+function drawHints() {
+  hintsEl.innerHTML = HINTS.map((h, i) => `<li class="${i < hintN ? "" : "off"}"><b>${["I","II","III","IV"][i]}</b>${i < hintN ? h : "봉인된 단서"}</li>`).join("");
+  $("#hintBtn").style.display = hintN >= HINTS.length ? "none" : "";
+}
+drawHints();
+$("#hintBtn").addEventListener("click", () => { hintN = Math.min(HINTS.length, hintN + 1); drawHints(); });
+async function sha(s) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function carve() {
+  const v = $("#sealIn").value, msg = $("#sealMsg");
+  const n = v.toUpperCase().replace(/U/g, "V").replace(/[^A-Z]/g, "");
+  if (!n) { msg.className = "msg"; msg.textContent = "새길 말을 먼저 적는다."; return; }
+  let ok = false;
+  try { ok = (await sha(n)) === SEAL_HASH; } catch (e) { msg.textContent = "이 창에서는 인장이 반응하지 않는다."; return; }
+  msg.className = ok ? "msg ok" : "msg";
+  msg.textContent = ok ? "Врата отверзты. 문이 열렸다. 이 말은 자유 도입의 인장 앞에서 쓰인다." : "Не дерзай, чадо. 주제넘게 굴지 마라.";
+}
+$("#sealBtn").addEventListener("click", carve);
+$("#sealIn").addEventListener("keydown", e => { if (e.key === "Enter") carve(); });
+$("#sealIn").addEventListener("input", () => { $("#sealMsg").textContent = ""; });
+
+/* 클릭 연결 */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-set],[data-hand],[data-person],[data-sealed],[data-jeya],[data-spill],[data-region],[data-act],[data-pl]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.set) openSet(d.set, +d.i);
+  else if (d.hand) openHand(+d.hand);
+  else if (d.person) profile(P(d.person));
+  else if (d.sealed) openSealed(+d.sealed);
+  else if (d.jeya) profile(JEYA.find(j => j.id === d.jeya), true);
+  else if (d.spill) openSpill(d.spill);
+  else if (d.region) openRegion(d.region);
+  else if (d.act === "jeya") openJeya();
+  else if (d.pl) {
+    holo.querySelectorAll(".mn").forEach(m => m.classList.toggle("on", m === t));
+    const row = holo.querySelector(`[data-row="${d.pl}"]`);
+    if (row) { row.open = true; row.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+});
+</script>
+</body>
+</html>
