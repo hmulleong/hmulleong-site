@@ -447,7 +447,7 @@
       "id": "lien",
       "name": "리엔",
       "sub": "내 저주 내놔! · 빌린 힘과 이자의 나라",
-      "cover": "",
+      "cover": "assets/lien/cover.mp4",
       "media": "",
       "detail": "https://hmulleong.com/lien/",
       "body": "리엔의 어떤 사람들은 하늘에서 힘을 받는다. 이 나라는 그것을 **내림**이라 부른다.\n\n내림은 선물이 아니라 빌린 것이었다. 쓸수록 이자가 붙고, 갚지 못한 이자는 **저주**가 되어 몸에 남는다.",
@@ -512,7 +512,8 @@
         }
       ],
       "soon": [],
-      "lore": []
+      "lore": [],
+      "poster": "assets/lien/cover.jpg"
     },
     {
       "id": "whitmore",

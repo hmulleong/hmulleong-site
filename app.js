@@ -278,9 +278,9 @@ function charView(c){
 }
 function soon(t){return '<div class="soon"><span class="soon-dot" aria-hidden="true"></span>'+(t||"준비 중이에요")+'</div>';}
 function block(no,title,inner){return '<section class="cd-sec"><div class="cd-h"><span class="num">'+no+'</span><h2>'+title+'</h2></div>'+inner+'</section>';}
-function mediaTag(v,alt){
-  var u=src(v);if(!u)return"";
-  if(/\.(mp4|webm|mov)(\?|#|$)/i.test(u))return '<video src="'+esc(u)+'" autoplay muted loop playsinline aria-label="'+esc(alt)+'"></video>';
+function mediaTag(v,alt,poster){
+  var u=src(v),pst=src(poster);if(!u)return"";
+  if(/\.(mp4|webm|mov)(\?|#|$)/i.test(u))return '<video src="'+esc(u)+'"'+(pst?' poster="'+esc(pst)+'"':'')+' autoplay muted loop playsinline aria-label="'+esc(alt)+'"></video>';
   return '<img src="'+esc(u)+'" alt="'+esc(alt)+'">';
 }
 /* ---------- 캐릭터 상세: 제안서(덱) 스타일 슬라이드 ---------- */
@@ -393,7 +393,8 @@ function soonTile(n){return '<div class="wc wc-soon"><span class="ph" aria-hidde
 function worldCards(ws){
   return '<div class="worlds">'+ws.map(function(w,i){var im=src(w.cover),n=worldChars(w).length;
     (w.groups||[]).forEach(function(g){n+=(g.soon||[]).length+(g.people||[]).length;});
-    return '<a class="wd" href="#w-'+esc(w.id)+'"><span class="wd-img">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc((w.name||"?").charAt(0))+'</span>')+'</span>'+
+    var vid=im&&/\.(mp4|webm|mov)(\?|#|$)/i.test(im),pst=src(w.poster);
+    return '<a class="wd" href="#w-'+esc(w.id)+'"><span class="wd-img">'+(vid?'<video src="'+esc(im)+'"'+(pst?' poster="'+esc(pst)+'"':'')+' autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>':im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="ph" aria-hidden="true">'+esc((w.name||"?").charAt(0))+'</span>')+'</span>'+
       '<span class="wd-cap"><span class="wd-no">'+pad(i+1)+'</span><span class="wd-b"><b>'+esc(w.name)+'</b>'+(w.sub?'<span>'+esc(w.sub)+'</span>':"")+'</span><small>캐릭터 '+n+'</small></span></a>';}).join("")+'</div>';
 }
 function worldsSec(){
@@ -413,7 +414,7 @@ function worldView(w){
     return {name:g.name,desc:g.desc||"",list:list,people:(g.people||[]).filter(function(x){return x&&x.name;}),soon:(g.soon||[]).filter(Boolean)};});
   var rest=mine.filter(function(c){return !used[c.id];});
   if(rest.length||!groups.length)groups.push({name:groups.length?"그 외":"캐릭터",desc:"",list:rest,people:[],soon:groups.length?[]:(w.soon||[])});
-  var media=mediaTag(w.media||w.cover,w.name);
+  var media=mediaTag(w.media||w.cover,w.name,w.poster);
   var lore=(w.lore||[]).filter(function(x){return x&&x.title;});
   var cats=groups.filter(function(g){return g.list.length||g.people.length||g.soon.length;});
   return subHeader()+'<main class="wrap detail"><a class="back" href="#worlds">← Worlds</a>'+
