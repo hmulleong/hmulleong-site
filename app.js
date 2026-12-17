@@ -37,7 +37,8 @@ function heroMedia(){
 function hero(){
   var name=S.site.name||"Hmulleong",n=Array.from(name).length,cn=S.chars.length,wn=(S.worlds||[]).length;
   return '<section class="hero" id="top" style="--n:'+n+'">'+heroMedia()+'<div class="hero-shade" aria-hidden="true"></div>'+header(true)+
-    '<div class="wrap hero-in"><h1 class="vname">'+esc(name)+'</h1>'+
+    '<h1 class="vname" aria-label="'+esc(name)+'"><svg class="vn-svg" aria-hidden="true"><text>'+esc(name.toUpperCase())+'</text></svg></h1>'+
+    '<div class="wrap hero-in">'+
     (archiveOpen()?'<div class="hero-side late"><span class="hs-k">'+pad(cn)+' Characters'+(wn?' &nbsp;—&nbsp; '+pad(wn)+' Worlds':"")+'</span>'+
     '<a href="#characters" class="pill"><span class="l">캐릭터 보러가기</span></a></div></div>'+
     '<a href="#characters" class="scroll late">Scroll<i aria-hidden="true"></i></a></section>':
@@ -96,6 +97,21 @@ function charsSec(){
     '<div class="ch-area">'+(n?chCollage("d")+chCollage("m"):'<div class="empty-g">곧 캐릭터가 올라와요.</div>')+'</div></div></section>';
 }
 /* 세로 제목을 화면 위에서 아래까지 맞춤 (폰에서는 글자 크기 제한 + 자간으로 채움) */
+/* 첫 화면 이름: 글자 잉크 크기를 재서 화면 위·아래·왼쪽 끝에 딱 붙게 맞춰요 */
+var NAME_BOX=null;
+function fitName(){
+  var h=document.querySelector(".hero .vname"),svg=h&&h.querySelector("svg"),tx=svg&&svg.querySelector("text");if(!tx)return;
+  function go(){
+    var c=document.createElement("canvas").getContext("2d");c.font="900 100px "+getComputedStyle(tx).fontFamily;
+    var m=c.measureText(tx.textContent),L=m.actualBoundingBoxLeft,R=m.actualBoundingBoxRight,A=m.actualBoundingBoxAscent,D=m.actualBoundingBoxDescent;
+    NAME_BOX=(A+D)/(L+R);
+    tx.setAttribute("font-size","100");tx.setAttribute("transform","rotate(-90)");
+    svg.setAttribute("viewBox",(-A).toFixed(2)+" "+(-R).toFixed(2)+" "+(A+D).toFixed(2)+" "+(L+R).toFixed(2));
+    svg.style.aspectRatio=NAME_BOX.toFixed(5);h.classList.add("ready");nameW();
+  }
+  if(document.fonts&&document.fonts.load)document.fonts.load('900 100px "Saira Condensed"').then(go,go);else go();
+}
+function nameW(){var hero=document.querySelector(".hero");if(hero&&NAME_BOX)hero.style.setProperty("--nw",(hero.clientHeight*NAME_BOX).toFixed(1)+"px");}
 function fitVT(){
   var els=document.querySelectorAll(".vt-fit");
   var tall=window.matchMedia&&window.matchMedia("(max-width:640px),(max-aspect-ratio:1/1)").matches;
@@ -134,7 +150,7 @@ function bindChars(){
 window.addEventListener("scroll",function(){if(chRaf)return;chRaf=true;requestAnimationFrame(function(){chRaf=false;chParallax();feedFx();barFx();});},{passive:true});
 /* 위쪽 메뉴 바: 조금 내리면 유리처럼 흐려지는 배경 */
 function barFx(){document.documentElement.classList.toggle("scrolled",window.scrollY>24);}
-window.addEventListener("resize",function(){fitVT();chParallax();});
+window.addEventListener("resize",function(){fitVT();chParallax();nameW();});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitVT();});
 function allChars(){
   var n=S.chars.length;
@@ -905,7 +921,7 @@ function route(){
   else if(h==="worlds"){mode=h;html=worldsView();}
   else if(/^w-/.test(h)){var ww=null;(S.worlds||[]).forEach(function(x){if("w-"+x.id===h)ww=x;});if(ww){mode=h;html=worldView(ww);}}
   if(mode==="home"){anchor=h||null;if(lastMode!=="home"){html=hero()+homeSecs()+footer();}}
-  if(html!=null){app.innerHTML=html+dock()+askFab(mode);if(mode==="home"){bindChars();bindFeed();if(askOn())loadQna(document.getElementById("qa-home"),3,false);}if(mode==="ask")bindAskForm();}
+  if(html!=null){app.innerHTML=html+dock()+askFab(mode);if(mode==="home"){fitName();bindChars();bindFeed();if(askOn())loadQna(document.getElementById("qa-home"),3,false);}if(mode==="ask")bindAskForm();}
   if(mode!=="home"){window.scrollTo(0,0);}
   else if(lastMode!=="home"&&anchor){var el=document.getElementById(anchor);if(el)el.scrollIntoView();}
   lastMode=mode;
@@ -941,7 +957,7 @@ var OTP={code:"HMULLEONG",drop:[520,16],fade:[400,28],act:[300,26],merge:[260,24
 function introSkip(){try{return sessionStorage.getItem("hm-intro")==="1"||reduced();}catch(e){return reduced();}}
 function rgbOf(h){return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16);});}
 function lerpRgb(a,b,t){t=Math.max(0,Math.min(1,t));return a.map(function(v,i){return v*(1-t)+b[i]*t;});}
-var OTP_SURF=rgbOf("2A2323"),OTP_ACT=rgbOf("3A3131"),OTP_OK=rgbOf("810100");
+var OTP_SURF=rgbOf("2A2323"),OTP_ACT=rgbOf("3A3131"),OTP_OK=rgbOf("EDEBDD");
 function startIntro(){
   if(introSkip())return null;
   try{sessionStorage.setItem("hm-intro","1");}catch(e){}

@@ -1335,3 +1335,32 @@ html.t-black .logo{font-size:18px}
 /* 둘째 줄: 테두리 글씨 대신 옅은 잔상 글씨(겹친 획이 보이지 않게) */
 html.t-black .fx .fx-row.o{color:rgba(237,235,221,.11);-webkit-text-stroke:0}
 html.t-black .fx .fx-row.o i{color:rgba(129,1,0,.55);-webkit-text-stroke:0}
+
+/* ---------- 글씨체: Saira Condensed(모든 글자 높이가 같고 직선으로 된 각진 고딕) ---------- */
+:root{--f-head:"Saira Condensed","Arial Narrow","Noto Sans KR",sans-serif}
+html.t-black .fx-row{font-weight:900;letter-spacing:0;line-height:.92}
+html.t-black .logo,html.t-black .foot-logo{font-weight:900;letter-spacing:.04em}
+html.t-black .nf-av{font-family:var(--f-head);font-weight:900}
+.otp-c{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:900}
+/* 첫 화면 이름: 화면 위·아래·왼쪽 끝에 딱 붙게 */
+html.t-black .vname{position:absolute;left:0;top:0;bottom:0;z-index:2;margin:0;height:100%;writing-mode:horizontal-tb;transform:none;font-size:0;line-height:0;letter-spacing:0;text-shadow:none;clip-path:none;animation:none;visibility:hidden}
+html.t-black .vname.ready{visibility:visible;clip-path:inset(100% 0 0 0);animation:nameUp 1.5s cubic-bezier(.45,.05,.55,.95) .25s forwards}
+@keyframes nameUp{to{clip-path:inset(0)}}
+.vn-svg{display:block;height:100%;width:auto;overflow:visible}
+.vn-svg text{font-family:var(--f-head);font-weight:900;fill:#EDEBDD}
+html.t-black .hero-side{margin-left:auto}
+html.t-black .hero-note{width:min(340px,calc(100vw - var(--nw,150px) - 44px))}
+@media (prefers-reduced-motion:reduce){html.t-black .vname.ready{animation:none;clip-path:none}}
+
+/* ---------- 레드 빼고 흰색(코튼)으로 ---------- */
+html.t-black{--cherry:#EDEBDD;--maroon:#EDEBDD;--wine:#EDEBDD;--pin:#EDEBDD}
+html.t-black .feed{--inv:var(--cotton);--on-inv:var(--ink)}
+html.t-black .tl-kind .k{background:var(--cotton);color:var(--ink)}
+html.t-black .pill:hover,html.t-black .btn-w:hover{background:transparent;border-color:var(--cotton);color:var(--cotton)}
+html.t-black .feed .nf-re:hover{background:var(--cotton);color:var(--ink)}
+html.t-black .ask-fab{color:var(--ink)}
+html.t-black .hn-k b::before{background:var(--cotton);box-shadow:0 0 0 3px rgba(237,235,221,.25);animation-name:hnPulseW}
+@keyframes hnPulseW{50%{box-shadow:0 0 0 6px rgba(237,235,221,.1)}}
+html.t-black .fx-row i{color:var(--cotton)}
+html.t-black .fx .fx-row.o i{color:rgba(237,235,221,.11)}
+.otp-ok{color:#1B1717}
