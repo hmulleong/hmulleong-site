@@ -12,3 +12,5 @@ package-lock.json
 .dev.vars
 vercel.json
 moved.html
+# 리엔 아카이브 — 캐릭터·세계관을 다시 열 때 아래 줄을 지우세요
+lien/

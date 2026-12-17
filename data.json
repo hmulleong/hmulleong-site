@@ -1,24 +1,30 @@
 {
   "site": {
     "name": "Hmulleong",
+    "nick": "hmulleong",
+    "archiveOpen": false,
+    "theme": "black",
     "video": "assets/linwei/hero-poster.mp4",
     "poster": "assets/linwei/hero-poster.png",
     "opacity": 60,
     "outro": "《이정도 서사 아니면 사랑하기도 싫다》",
     "pushoong": "",
-    "platforms": [
-      {
-        "label": "Umai",
-        "url": "https://uumm.ai/profile/019f93b6-8842-7612-869a-98cb7b661a76",
-        "note": "우마이 흐물렁 프로필"
-      },
-      {
-        "label": "Teapot",
-        "url": "https://teapotchat.com/user/Aqin9D78sRU5x4ApI4JU2JGRQLl1",
-        "note": "티팟 흐물렁 프로필"
-      }
-    ]
+    "platforms": []
   },
+  "notes": [
+    {
+      "date": "2026-12-17",
+      "text": "블로그를 조금 새로 꾸미는 중이에요.\n캐릭터와 세계관 페이지는 정리가 끝나면 다시 열어둘게요 :)"
+    },
+    {
+      "date": "2026-12-04",
+      "text": "캐릭터 이식 관련 공지를 올렸어요. 자세한 내용은 옆의 공지에서 확인해 주세요!"
+    },
+    {
+      "date": "2026-10-25",
+      "text": "흐물렁 블로그를 열었어요. 소소한 소식은 앞으로 여기에 짧게 남길게요."
+    }
+  ],
   "chars": [
     {
       "id": "ex1",
