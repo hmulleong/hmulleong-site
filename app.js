@@ -26,7 +26,7 @@ function giftsSorted(){return S.gifts.slice().sort(function(a,b){return (b.date|
 /* ---------- views ---------- */
 function header(home){
   return '<header class="top"><div class="wrap"><a class="logo" href="#top">'+esc(S.site.name)+'</a>'+
-    '<nav class="nav" aria-label="주 메뉴">'+(archiveOpen()?'<a href="#characters">Characters</a>'+((S.worlds||[]).length?'<a href="#worlds">Worlds</a>':""):"")+'<a href="#feed">Notes</a><a href="#gifts">Gifts</a>'+(hasLinks()?'<a href="#links">Links</a>':"")+'<a href="#ask" data-ask'+(askOn()?"":" hidden")+'>Ask</a></nav></div></header>';
+    '<nav class="nav" aria-label="주 메뉴">'+(archiveOpen()?'<a href="#characters">Characters</a>'+((S.worlds||[]).length?'<a href="#worlds">Worlds</a>':""):"")+'<a href="#feed">Notes</a><a href="#gifts">Gifts</a>'+navLinks()+'<a href="#ask" data-ask'+(askOn()?"":" hidden")+'>Ask</a></nav></div></header>';
 }
 function heroMedia(){
   var v=src(S.site.video),p=src(S.site.poster),op=Math.max(.1,Math.min(1,(+S.site.opacity||60)/100));
@@ -210,16 +210,20 @@ function allGifts(){
     '<div class="chips" role="group" aria-label="축전 · 선물 분류">'+giftChips()+'</div></div><div class="mason" id="mason">'+giftsGrid()+'</div></main>'+footer();
 }
 function platforms(){return (S.site.platforms||[]).filter(function(l){return l&&l.label&&safeUrl(l.url);});}
+function navLinks(){
+  var pl=platforms();if(!hasLinks())return"";
+  if(pl.length===1&&!safeUrl(S.site.pushoong))return '<a href="'+esc(safeUrl(pl[0].url))+'" target="_blank" rel="noopener">'+esc(pl[0].label)+' <span aria-hidden="true">↗</span></a>';
+  return '<a href="#links">Links</a>';
+}
 function hasLinks(){return platforms().length>0||!!safeUrl(S.site.pushoong);}
 function linksSec(){
   if(!hasLinks())return"";
-  var pl=platforms(),pu=safeUrl(S.site.pushoong),k=0;
-  function row(url,title,kicker,note){k++;
-    return '<a class="acc-r" href="'+esc(url)+'" target="_blank" rel="noopener"><span class="acc-n">'+pad(k)+'</span><span class="acc-t">'+(kicker?'<small>'+kicker+'</small>':"")+'<b>'+title+'</b></span><span class="acc-d">'+(note||"")+'</span><span class="acc-go" aria-hidden="true">↗</span></a>';}
-  return '<section class="sec @T" id="links"><div class="wrap">'+secHead("Links","흐물렁의 캐릭터를 만날 수 있는 곳이에요.")+
-    '<div class="acc"><div class="acc-r acc-h" aria-hidden="true"><span>No.</span><span>Place</span><span>Note</span><span></span></div>'+
-    (pu?row(pu,"익명으로 말 걸기","Anonymous · 푸슝","궁금한 것, 하고 싶은 말을 익명으로 남겨주세요."):"")+
-    pl.map(function(l){return row(safeUrl(l.url),esc(l.label),"",esc(l.note||""));}).join("")+'</div></div></section>';
+  var pl=platforms(),pu=safeUrl(S.site.pushoong);
+  function row(url,title,note){
+    return '<a class="lk-r" href="'+esc(url)+'" target="_blank" rel="noopener"><span class="lk-t"><b>'+title+'</b>'+(note?'<small>'+note+'</small>':"")+'</span><span class="lk-go" aria-hidden="true">↗</span></a>';}
+  return '<section class="sec @T" id="links">'+secTop("Links")+'<div class="wrap"><div class="lk">'+
+    (pu?row(pu,"익명으로 말 걸기","푸슝 · 궁금한 것, 하고 싶은 말을 익명으로 남겨주세요."):"")+
+    pl.map(function(l){return row(safeUrl(l.url),esc(l.label),esc(l.note||""));}).join("")+'</div></div></section>';
 }
 function charLinks(c){
   var ls=(c.links||[]).filter(function(l){return l&&safeUrl(l.url);});
