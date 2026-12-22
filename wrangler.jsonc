@@ -21,5 +21,7 @@
   "ACCESS_AUD": "f3c3392c1cef37d0d90945bc826b093804d615bfcd498e7c480b67105290b4c5"
 },
   "keep_vars": true,
+  // 새 글 알림: 1분마다 새 글을 확인해서 구독한 사람에게 보내요
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true }
 }

@@ -612,6 +612,111 @@ function noticeRows(state){
       '<span class="nn-go" aria-hidden="true">'+CHEV+'</span></a></li>';
   }).join("");
 }
+/* ---------- 새 글 알림 받기 (웹 푸시) ----------
+   공지 / 짧은 글 중 받고 싶은 것을 고르면, 새 글이 올라올 때 이 기기로 알림이 가요.
+   아이폰은 홈 화면에 추가한 뒤에만 알림을 받을 수 있어요(애플 정책). */
+var BELL='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+var BELL_ON='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M9 9.5l2 2 4-4"/></svg>';
+var SHARE='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+var PUSH={ok:false,key:null,latest:0,reg:null,sub:null,busy:false};
+function isIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
+function isStandalone(){return !!(navigator.standalone||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches));}
+function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
+function subOn(){return !!PUSH.sub;}
+function subPrefs(){try{var p=JSON.parse(localStorage.getItem("hm-push")||"null");if(p)return {notice:!!p.notice,notes:!!p.notes};}catch(e){}return {notice:true,notes:true};}
+function b64uBytes(s){s=String(s).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
+function subBtn(){var on=subOn();return '<button type="button" class="sub-btn'+(on?" on":"")+'" data-act="sub"'+(PUSH.ok?"":" hidden")+'><span class="sub-i">'+(on?BELL_ON:BELL)+'</span><span>'+(on?"알림 받는 중":"새 글 알림 받기")+'</span></button>';}
+function subRefresh(){var b=document.querySelectorAll(".sub-btn");for(var i=0;i<b.length;i++)b[i].outerHTML=subBtn();}
+/* 처음 한 번: 서버에 알림 기능이 있는지 확인하고, 이미 구독 중인지 살펴봐요 */
+function pushInit(){
+  if(!window.fetch)return;
+  fetch("/api/push/key",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||!d.ok||!d.key)return;
+    PUSH.ok=true;PUSH.key=d.key;PUSH.latest=d.latest||0;subRefresh();
+    if(!pushSupported())return;
+    return navigator.serviceWorker.register("/sw.js").then(function(reg){PUSH.reg=reg;return reg.pushManager.getSubscription();})
+      .then(function(sb){PUSH.sub=sb||null;subRefresh();});
+  }).catch(function(){});
+}
+function swState(prefs,reset){
+  if(!("caches" in window))return Promise.resolve();
+  return caches.open("hm-push").then(function(c){
+    return c.match("/__hm_push_state").then(function(r){return r?r.json():null;}).then(function(old){
+      var st={last:(!reset&&old&&old.last!=null)?old.last:PUSH.latest,notice:!!prefs.notice,notes:!!prefs.notes};
+      return c.put("/__hm_push_state",new Response(JSON.stringify(st),{headers:{"content-type":"application/json"}}));
+    });
+  }).catch(function(){});
+}
+function sendPrefs(sb,prefs){
+  return fetch("/api/push/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sb.endpoint,notice:prefs.notice,notes:prefs.notes})})
+    .then(function(r){return r.json();}).then(function(d){if(!d||!d.ok)throw new Error((d&&d.error)||"서버에 저장하지 못했어요.");
+      try{localStorage.setItem("hm-push",JSON.stringify(prefs));}catch(e){}});
+}
+function readPrefs(){var f=document.querySelector(".sheet");return {notice:!!(f&&f.querySelector("input[name=notice]:checked")),notes:!!(f&&f.querySelector("input[name=notes]:checked"))};}
+function subStart(){
+  if(PUSH.busy)return;var prefs=readPrefs();
+  if(!prefs.notice&&!prefs.notes){toast("받을 알림을 하나 이상 골라 주세요.");return;}
+  PUSH.busy=true;
+  /* 알림 허용 창은 버튼을 누른 바로 그 순간에 띄워야 해요(사파리 규칙) */
+  Notification.requestPermission().then(function(p){
+    if(p!=="granted")throw new Error(p==="denied"?"denied":"dismissed");
+    return PUSH.reg?PUSH.reg:navigator.serviceWorker.register("/sw.js");
+  }).then(function(){return navigator.serviceWorker.ready;}).then(function(reg){PUSH.reg=reg;
+    return reg.pushManager.getSubscription().then(function(sb){return sb||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(PUSH.key)});});
+  }).then(function(sb){PUSH.sub=sb;return sendPrefs(sb,prefs).then(function(){return swState(prefs,true);});})
+  .then(function(){PUSH.busy=false;closeSheet();subRefresh();toast(prefs.notice&&prefs.notes?"알림을 켰어요. 공지와 짧은 글을 알려드릴게요.":prefs.notice?"알림을 켰어요. 새 공지를 알려드릴게요.":"알림을 켰어요. 새 짧은 글을 알려드릴게요.");})
+  .catch(function(e){PUSH.busy=false;
+    if(e&&e.message==="denied"){closeSheet();subSheet("denied");return;}
+    if(e&&e.message==="dismissed"){toast("알림 허용을 눌러야 받을 수 있어요.");return;}
+    toast("알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.");});
+}
+function subSave(){
+  var prefs=readPrefs();if(!PUSH.sub)return subStart();
+  if(!prefs.notice&&!prefs.notes)return subStop();
+  sendPrefs(PUSH.sub,prefs).then(function(){return swState(prefs,false);}).then(function(){closeSheet();toast("알림 설정을 저장했어요.");}).catch(function(){toast("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");});
+}
+function subStop(){
+  var sb=PUSH.sub;if(!sb){closeSheet();return;}
+  var ep=sb.endpoint;
+  sb.unsubscribe().catch(function(){}).then(function(){
+    return fetch("/api/push/unsubscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:ep})}).catch(function(){});
+  }).then(function(){PUSH.sub=null;closeSheet();subRefresh();toast("알림을 껐어요.");});
+}
+function subOpen(){
+  if(subOn())return subSheet("on");
+  if(!pushSupported())return subSheet(isIOS()&&!isStandalone()?"ios":"unsupported");
+  if(Notification.permission==="denied")return subSheet("denied");
+  subSheet("std");
+}
+function subChoices(){var p=subOn()?subPrefs():{notice:true,notes:true};
+  return '<div class="sh-opts"><label class="sh-opt"><input type="checkbox" name="notice"'+(p.notice?" checked":"")+'><span class="sh-box" aria-hidden="true"></span><span class="sh-ot"><b>공지</b><small>새 공지가 올라오면 알려드려요</small></span></label>'+
+    '<label class="sh-opt"><input type="checkbox" name="notes"'+(p.notes?" checked":"")+'><span class="sh-box" aria-hidden="true"></span><span class="sh-ot"><b>짧은 글</b><small>Notes에 새 글이 올라오면 알려드려요</small></span></label></div>';}
+function subSheet(kind){
+  closeSheet();
+  var body=kind==="ios"?
+    '<div class="sh-ic">'+BELL+'</div><h3 id="sh-t">아이폰은 홈 화면에 추가하면<br>알림을 받을 수 있어요</h3>'+
+    '<ol class="sh-steps"><li><span class="n">1</span><span>사파리 아래쪽 <b>공유</b> 버튼 <i class="sh-k">'+SHARE+'</i>을 눌러요</span></li><li><span class="n">2</span><span><b>홈 화면에 추가</b>를 눌러요</span></li><li><span class="n">3</span><span>홈 화면에 생긴 <b>HMULLEONG</b>을 열고<br><b>새 글 알림 받기</b>를 눌러요</span></li></ol>'+
+    '<button type="button" class="sh-main" data-act="sheet-x">확인했어요</button>'
+  :kind==="unsupported"?
+    '<div class="sh-ic">'+BELL+'</div><h3 id="sh-t">이 브라우저에서는<br>알림을 받을 수 없어요</h3><p>크롬, 엣지, 사파리 같은 최신 브라우저에서 다시 열어 주세요.</p>'+
+    '<button type="button" class="sh-main" data-act="sheet-x">확인했어요</button>'
+  :kind==="denied"?
+    '<div class="sh-ic">'+BELL+'</div><h3 id="sh-t">알림이 차단돼 있어요</h3><p>브라우저 설정에서 <b>hmulleong.com</b>의 알림을 <b>허용</b>으로 바꾼 뒤 다시 눌러 주세요.</p>'+
+    '<button type="button" class="sh-main" data-act="sheet-x">확인했어요</button>'
+  :kind==="on"?
+    '<div class="sh-ic on">'+BELL_ON+'</div><h3 id="sh-t">알림을 받고 있어요</h3><p>받고 싶은 알림을 바꿀 수 있어요.</p>'+subChoices()+
+    '<button type="button" class="sh-main" data-act="sub-save">저장</button><button type="button" class="sh-sub" data-act="sub-off">알림 모두 끄기</button>'
+  :'<div class="sh-ic">'+BELL+'</div><h3 id="sh-t">새 글이 올라오면 알려드릴게요</h3>'+
+    '<p>받고 싶은 알림을 골라 주세요.<br>이름이나 연락처는 필요 없어요.</p>'+subChoices()+
+    '<button type="button" class="sh-main" data-act="sub-ok">알림 받기</button><button type="button" class="sh-sub" data-act="sheet-x">다음에 할게요</button>';
+  var el=document.createElement("div");el.className="sheet-ov";
+  el.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><span class="sheet-grab" aria-hidden="true"></span>'+body+'</div>';
+  el.addEventListener("click",function(e){if(e.target===el)closeSheet();});
+  document.body.appendChild(el);requestAnimationFrame(function(){el.classList.add("in");});
+}
+function closeSheet(){var o=document.querySelector(".sheet-ov");if(o)o.remove();}
+function toast(t){var o=document.querySelector(".toast");if(o)o.remove();var el=document.createElement("div");el.className="toast";el.setAttribute("role","status");el.textContent=t;document.body.appendChild(el);
+  requestAnimationFrame(function(){el.classList.add("in");});setTimeout(function(){el.classList.remove("in");setTimeout(function(){el.remove();},400);},2800);}
 var CHEV='<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7.5 7.5l-6 6"/></svg>';
 var RE_ICON='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 var GOO_SVG='<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="nfGoo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs></svg>';
@@ -619,7 +724,7 @@ function feedSec(){
   var n=notesSorted().length;
   return '<section class="sec @T feed" id="feed">'+fxBand("Notes & Notice")+
     '<div class="wrap"><h2 class="sr">Notes &amp; Notice</h2>'+
-    spec([["짧은 글",n],["공지",S.posts.length],["마지막 업데이트",(function(){var l=notesSorted()[0];return l?esc(fmt(l.date)):"—";})()],["작성",esc(nick())]])+
+    '<div class="sec-top feed-top">'+spec([["짧은 글",n],["공지",S.posts.length],["마지막 업데이트",(function(){var l=notesSorted()[0];return l?esc(fmt(l.date)):"—";})()],["작성",esc(nick())]])+subBtn()+'</div>'+
     '<div class="nf-tabs" role="tablist" aria-label="보기 전환" data-v="notes"><span class="seg-thumb" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-act="nftab" data-v="notes">Notes</button><button type="button" role="tab" aria-selected="false" data-act="nftab" data-v="notice">Notice</button></div>'+
     '<div class="nf-grid" data-tab="notes">'+
       '<div class="nf" id="notes">'+
@@ -941,10 +1046,15 @@ window.addEventListener("hashchange",route);
 
 /* ---------- actions ---------- */
 document.addEventListener("click",function(e){
-  var b=e.target.closest("[data-act]");if(!b||!app.contains(b))return;
+  var b=e.target.closest("[data-act]");if(!b||!(app.contains(b)||b.closest(".sheet")))return;
   var act=b.dataset.act;
   if(act==="nftab"){var gr=b.closest(".feed").querySelector(".nf-grid");gr.dataset.tab=b.dataset.v;b.parentNode.dataset.v=b.dataset.v;b.parentNode.querySelectorAll("[data-act=nftab]").forEach(function(x){x.setAttribute("aria-selected",String(x===b));});if(b.dataset.v==="notice")revealIn(gr);return;}
   if(act==="nfre"){nfLoad();return;}
+  if(act==="sub"){subOpen();return;}
+  if(act==="sub-ok"){subStart();return;}
+  if(act==="sub-save"){subSave();return;}
+  if(act==="sub-off"){subStop();return;}
+  if(act==="sheet-x"){closeSheet();return;}
   if(act==="jump"){e.preventDefault();var tg=document.getElementById(b.dataset.to);if(tg)tg.scrollIntoView({behavior:"smooth"});return;}
   if(act==="intro"){var ic=find(S.chars,b.dataset.c);if(ic)openIntro(ic,+b.dataset.k);return;}
   if(act==="lb"){var lc=find(S.chars,b.dataset.c);if(lc)openLightbox(lc,+b.dataset.k);return;}
@@ -1012,6 +1122,7 @@ var INTRO=startIntro();
 fetch("data.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
   S=d||{};S.site=S.site||{};S.site.name=S.site.name||"Hmulleong";S.chars=S.chars||[];S.posts=S.posts||[];S.gifts=S.gifts||[];
   var probe=askProbe();
+  pushInit();
   /* 인트로가 끝나는 순간 블로그를 그려서 첫 화면 움직임이 바로 보이게 */
   (INTRO||Promise.resolve()).then(function(){
     route();

@@ -95,5 +95,11 @@ document.addEventListener("click",function(e){
 });
 $("search").addEventListener("submit",function(e){e.preventDefault();state.q=$("q").value.trim();if(state.q)state.filter="all";load();});
 drawTabs();
-api("/admin/api/me").then(function(d){if(d.ok){$("me").textContent=d.email||"";load();}else showMsg(d);});
+/* 새 글 알림 구독자 수 */
+function pushInfo(){api("/admin/api/push").then(function(d){var el=$("push");if(!el||!d.ok)return;
+  var last=d.alerts&&d.alerts[0];
+  el.innerHTML='<b>새 글 알림 구독</b><span>전체 <em>'+d.subs+'</em>명</span><span>공지 <em>'+d.notice+'</em></span><span>짧은 글 <em>'+d.notes+'</em></span>'+
+    (last?'<span class="pl">최근 보낸 알림: '+esc(last.title)+' · '+(last.done?last.sent+'명에게 보냄':'보내는 중')+'</span>':'');
+  el.hidden=false;});}
+api("/admin/api/me").then(function(d){if(d.ok){$("me").textContent=d.email||"";load();pushInfo();}else showMsg(d);});
 })();

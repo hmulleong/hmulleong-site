@@ -2,7 +2,9 @@
  * - 사이트 파일은 Cloudflare가 그대로 내보내고, /api/ 로 시작하는 요청만 여기서 처리해요.
  * - 데이터는 D1 데이터베이스(DB)에 저장돼요. 표는 처음 요청 때 자동으로 만들어져요.
  * - /admin/api/ 은 Cloudflare Access 로그인을 거친 요청만 통과해요. (ACCESS_TEAM, ACCESS_AUD 필요)
+ * - 새 글 알림(웹 푸시)은 push.js에 있어요. 1분마다 실행되는 예약 작업(scheduled)이 새 글을 찾아 보내요.
  */
+import { PUSH_SCHEMA, pushKey, pushSubscribe, pushUnsubscribe, pushFeed, pushStats, pushTick } from "./push.js";
 
 const LIMITS = { body: 2000, nick: 20, contact: 200, pwMin: 4, pwMax: 40, answer: 5000 };
 const CATS = ["질문", "문의", "기타"];
@@ -55,7 +57,7 @@ const SCHEMA = [
 let schemaReady = null;
 function ensureSchema(env) {
   if (!schemaReady) {
-    schemaReady = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => { schemaReady = null; throw e; });
+    schemaReady = env.DB.batch(SCHEMA.concat(PUSH_SCHEMA).map((s) => env.DB.prepare(s))).catch((e) => { schemaReady = null; throw e; });
   }
   return schemaReady;
 }
@@ -385,6 +387,7 @@ async function adminBlock(request, env, on) {
 }
 
 /* ---------- 연결 ---------- */
+const H = { json, fail, readJson, fingerprint, countAttempts, addAttempt };
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -399,6 +402,10 @@ export default {
       if (p === "/api/ask/check" && m === "POST") return await askCheck(request, env);
       if (p === "/api/ask/view" && m === "POST") return await askView(request, env);
       if (p === "/api/qna" && m === "GET") return await qnaList(url, env);
+      if (p === "/api/push/key" && m === "GET") return await pushKey(env, H);
+      if (p === "/api/push/subscribe" && m === "POST") return await pushSubscribe(request, env, H);
+      if (p === "/api/push/unsubscribe" && m === "POST") return await pushUnsubscribe(request, env, H);
+      if (p === "/api/push/feed" && m === "GET") return await pushFeed(url, env, H);
       if (p.startsWith("/admin/api/")) {
         const a = await requireAdmin(request, env);
         if (a.error) return a.error;
@@ -409,11 +416,20 @@ export default {
         if (p === "/admin/api/delete" && m === "POST") return await adminDelete(request, env);
         if (p === "/admin/api/block" && m === "POST") return await adminBlock(request, env, true);
         if (p === "/admin/api/unblock" && m === "POST") return await adminBlock(request, env, false);
+        if (p === "/admin/api/push" && m === "GET") return await pushStats(env, H);
       }
       return fail("없는 주소예요.", 404, "not_found");
     } catch (e) {
       console.error(e && e.stack || e);
       return fail("서버에서 문제가 생겼어요. 잠시 후 다시 시도해 주세요.", 500, "server");
     }
+  },
+  /* 1분마다: 새 글이 있으면 알림 보내기 */
+  async scheduled(event, env, ctx) {
+    if (!env.DB) return;
+    ctx.waitUntil((async () => {
+      try { await ensureSchema(env); const r = await pushTick(env); if (r.found.added || !r.sent.idle) console.log("push tick", JSON.stringify(r)); }
+      catch (e) { console.error("push tick failed", e && e.stack || e); }
+    })());
   },
 };
