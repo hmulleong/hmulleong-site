@@ -451,7 +451,7 @@
       "open": true,
       "name": "밸러스트 센티넬",
       "sub": "퇴역 센티넬의 어부일지",
-      "cover": "assets/diary/main.webp",
+      "cover": "assets/diary/main.mp4",
       "media": "",
       "detail": "https://hmulleong.com/diary/",
       "body": "게이트가 열리면 센티넬이 들어가 막고, 가이드가 지친 센티넬을 회복시킨다. 이 둘을 등록하고 관리하는 곳이 **밸러스트**다.\n\n351년 봄, 함정 게이트에서 돌아온 리버브 팀은 가이딩이 듣지 않게 됐다. 밸러스트에서 나온 다섯 명은 바닷가 마을 **널헤븐**에 생선가게를 열었다.",
@@ -513,7 +513,8 @@
           "title": "태하수산",
           "body": "가위바위보에서 진 태하의 이름이 간판에 걸렸다. 아침 6시부터 오후 2시까지 연다.\n\n담 하나 너머 옆집에 얼마 전 누가 이사 왔다."
         }
-      ]
+      ],
+      "poster": "assets/diary/main.jpg"
     },
     {
       "id": "lien",
@@ -705,11 +706,12 @@
       "id": "diary",
       "title": "퇴역 센티넬의 어부일지",
       "date": "2026-12-30",
-      "image": "assets/diary/main.webp",
-      "poster": "",
+      "image": "assets/diary/main.mp4",
+      "poster": "assets/diary/main.jpg",
       "link": "https://hmulleong.com/diary/",
       "world": "ballast",
-      "note": "인물과 타임라인, 지도를 보고 전입신고서로 내 캐릭터도 만들어 보세요."
+      "note": "인물과 타임라인, 지도를 보고 전입신고서로 내 캐릭터도 만들어 보세요.",
+      "tall": true
     }
   ]
 }

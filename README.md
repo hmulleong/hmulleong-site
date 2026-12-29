@@ -122,8 +122,9 @@
   "id": "diary",
   "title": "퇴역 센티넬의 어부일지",
   "date": "2026-12-30",
-  "image": "assets/diary/main.webp", ← 가로 16:9 추천. 움직이는 webp나 mp4도 돼요
-  "poster": "",                      ← mp4일 때 뜨기 전에 보이는 사진 (선택)
+  "image": "assets/diary/main.mp4",  ← 가로 16:9 추천. 움직이는 webp나 mp4도 돼요
+  "poster": "assets/diary/main.jpg", ← mp4일 때 뜨기 전에 보이는 사진 (선택)
+  "tall": true,                      ← 세로 3:4 영상·그림이면 true (선택)
   "link": "https://hmulleong.com/diary/",
   "world": "ballast",                ← 세계관 id. 적으면 세계관 버튼이 생겨요 (선택)
   "note": "한 줄 설명"

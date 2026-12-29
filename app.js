@@ -231,7 +231,7 @@ function uploadSec(){
   var us=uploads();if(!us.length)return"";
   return '<section class="sec @T" id="upload">'+secTop("Upload")+'<div class="wrap"><div class="ups">'+us.map(function(u){
     var url=esc(safeUrl(u.link)),w=find(S.worlds||[],u.world),m=mediaTag(u.image,"",u.poster);
-    return '<article class="up">'+(m?'<a class="up-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'+m+'</a>':"")+
+    return '<article class="up'+(u.tall?" tall":"")+'">'+(m?'<a class="up-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'+m+'</a>':"")+
       '<div class="up-b">'+(u.date?'<time datetime="'+esc(u.date)+'">'+esc(fmt(u.date))+'</time>':"")+'<h3>'+esc(u.title)+'</h3>'+(u.note?'<p>'+esc(u.note)+'</p>':"")+
       '<div class="up-go"><a class="pill" href="'+url+'" target="_blank" rel="noopener"><span class="l">보러가기</span><span class="a">'+ARROW+'</span></a>'+
       (w&&worldOpen(w)?'<a class="abtn" href="#w-'+esc(w.id)+'">세계관</a>':"")+'</div></div></article>';}).join("")+'</div></div></section>';
