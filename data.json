@@ -447,6 +447,75 @@
   ],
   "worlds": [
     {
+      "id": "ballast",
+      "open": true,
+      "name": "밸러스트 센티넬",
+      "sub": "퇴역 센티넬의 어부일지",
+      "cover": "assets/diary/main.webp",
+      "media": "",
+      "detail": "https://hmulleong.com/diary/",
+      "body": "게이트가 열리면 센티넬이 들어가 막고, 가이드가 지친 센티넬을 회복시킨다. 이 둘을 등록하고 관리하는 곳이 **밸러스트**다.\n\n351년 봄, 함정 게이트에서 돌아온 리버브 팀은 가이딩이 듣지 않게 됐다. 밸러스트에서 나온 다섯 명은 바닷가 마을 **널헤븐**에 생선가게를 열었다.",
+      "groups": [
+        {
+          "name": "리버브",
+          "desc": "태하수산을 하는 퇴역 센티넬 다섯 명.",
+          "chars": [],
+          "soon": [],
+          "people": [
+            {
+              "name": "도겸",
+              "role": "팀 리더 · 언령",
+              "img": "diary/dogyeom.webp",
+              "link": "https://hmulleong.com/diary/"
+            },
+            {
+              "name": "태하",
+              "role": "딜러 · 카피얼",
+              "img": "diary/taeha.webp",
+              "link": "https://hmulleong.com/diary/"
+            },
+            {
+              "name": "하진",
+              "role": "서포터 · 간섭 완충",
+              "img": "diary/hajin.webp",
+              "link": "https://hmulleong.com/diary/"
+            },
+            {
+              "name": "은결",
+              "role": "힐러 · 치유",
+              "img": "diary/eungyeol.webp",
+              "link": "https://hmulleong.com/diary/"
+            },
+            {
+              "name": "린",
+              "role": "근접 딜러 · 체크메이트",
+              "img": "diary/rin.webp",
+              "link": "https://hmulleong.com/diary/"
+            }
+          ]
+        }
+      ],
+      "soon": [],
+      "lore": [
+        {
+          "title": "센티넬과 가이드",
+          "body": "센티넬은 게이트가 생긴 뒤 나타난 각성자다. 오감과 힘이 일반인의 수십 배이고 저마다 다른 능력을 쓴다.\n\n능력을 쓸수록 가이딩 수치가 떨어지고, 바닥나면 폭주한다. 그걸 채워 줄 수 있는 사람은 **가이드**뿐이다."
+        },
+        {
+          "title": "밸러스트",
+          "body": "정식 이름은 **각성자 안정관리청**. 본부는 세인시티에 있다.\n\n배가 뒤집히지 않게 바닥에 싣는 짐을 밸러스트라고 부른다. 짐이 필요 없어지면 제일 먼저 버린다."
+        },
+        {
+          "title": "널헤븐",
+          "body": "세인시티에서 버스로 반나절. 버스는 하루 한 번 다닌다.\n\n밸러스트의 눈이 거의 닿지 않는 항구 마을이고, 매달 13일과 28일에만 점검관이 찾아온다."
+        },
+        {
+          "title": "태하수산",
+          "body": "가위바위보에서 진 태하의 이름이 간판에 걸렸다. 아침 6시부터 오후 2시까지 연다.\n\n담 하나 너머 옆집에 얼마 전 누가 이사 왔다."
+        }
+      ]
+    },
+    {
       "id": "lien",
       "name": "리엔",
       "sub": "내 저주 내놔! · 빌린 힘과 이자의 나라",
@@ -629,6 +698,18 @@
           "body": "**제1 방벽도시 가온** 이상체 위협이 닿지 않는, 평범한 현대 도시.\n\n**본부** 가온의 거대한 요새형 기지. 전체적으로 차갑고 통제된 분위기지만, 3과 구역만은 땀 냄새와 장난기로 가득하다. 낡은 소파, 당구대, 믹스커피. 지하에는 사격장과, 구석의 서늘한 취조실."
         }
       ]
+    }
+  ],
+  "uploads": [
+    {
+      "id": "diary",
+      "title": "퇴역 센티넬의 어부일지",
+      "date": "2026-12-30",
+      "image": "assets/diary/main.webp",
+      "poster": "",
+      "link": "https://hmulleong.com/diary/",
+      "world": "ballast",
+      "note": "인물과 타임라인, 지도를 보고 전입신고서로 내 캐릭터도 만들어 보세요."
     }
   ]
 }

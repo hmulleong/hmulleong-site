@@ -26,7 +26,7 @@ function giftsSorted(){return S.gifts.slice().sort(function(a,b){return (b.date|
 /* ---------- views ---------- */
 function header(home){
   return '<header class="top"><div class="wrap"><a class="logo" href="#top">'+esc(S.site.name)+'</a>'+
-    '<nav class="nav" aria-label="주 메뉴">'+(archiveOpen()?'<a href="#characters">Characters</a>'+((S.worlds||[]).length?'<a href="#worlds">Worlds</a>':""):"")+'<a href="#feed">Notes</a><a href="#gifts">Gifts</a>'+navLinks()+'<a href="#ask" data-ask'+(askOn()?"":" hidden")+'>Ask</a></nav></div></header>';
+    '<nav class="nav" aria-label="주 메뉴">'+(archiveOpen()?'<a href="#characters">Characters</a>'+((S.worlds||[]).length?'<a href="#worlds">Worlds</a>':""):"")+'<a href="#feed">Notes</a>'+(uploads().length?'<a href="#upload">Upload</a>':"")+navLinks()+'<a href="#ask" data-ask'+(askOn()?"":" hidden")+'>Ask</a><a href="#gifts">Gifts</a></nav></div></header>';
 }
 function heroMedia(){
   var v=src(S.site.video),p=src(S.site.poster),op=Math.max(.1,Math.min(1,(+S.site.opacity||60)/100));
@@ -224,6 +224,17 @@ function linksSec(){
   return '<section class="sec @T" id="links">'+secTop("Links")+'<div class="wrap"><div class="lk">'+
     (pu?row(pu,"익명으로 말 걸기","푸슝 · 궁금한 것, 하고 싶은 말을 익명으로 남겨주세요."):"")+
     pl.map(function(l){return row(safeUrl(l.url),esc(l.label),esc(l.note||""));}).join("")+'</div></div></section>';
+}
+/* 업로드: 공지 바로 아래에 나오는 큰 카드. data.json의 uploads에 적은 순서대로 보여요 */
+function uploads(){return (S.uploads||[]).filter(function(u){return u&&u.title&&safeUrl(u.link);});}
+function uploadSec(){
+  var us=uploads();if(!us.length)return"";
+  return '<section class="sec @T" id="upload">'+secTop("Upload")+'<div class="wrap"><div class="ups">'+us.map(function(u){
+    var url=esc(safeUrl(u.link)),w=find(S.worlds||[],u.world),m=mediaTag(u.image,"",u.poster);
+    return '<article class="up">'+(m?'<a class="up-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'+m+'</a>':"")+
+      '<div class="up-b">'+(u.date?'<time datetime="'+esc(u.date)+'">'+esc(fmt(u.date))+'</time>':"")+'<h3>'+esc(u.title)+'</h3>'+(u.note?'<p>'+esc(u.note)+'</p>':"")+
+      '<div class="up-go"><a class="pill" href="'+url+'" target="_blank" rel="noopener"><span class="l">보러가기</span><span class="a">'+ARROW+'</span></a>'+
+      (w&&worldOpen(w)?'<a class="abtn" href="#w-'+esc(w.id)+'">세계관</a>':"")+'</div></div></article>';}).join("")+'</div></div></section>';
 }
 function charLinks(c){
   var ls=(c.links||[]).filter(function(l){return l&&safeUrl(l.url);});
@@ -453,7 +464,7 @@ function worldView(w){
   var media=mediaTag(w.media||w.cover,w.name,w.poster);
   var lore=(w.lore||[]).filter(function(x){return x&&x.title;});
   var cats=groups.filter(function(g){return g.list.length||g.people.length||g.soon.length;});
-  return subHeader()+'<main class="wrap detail"><a class="back" href="#worlds">← Worlds</a>'+
+  return subHeader()+'<main class="wrap detail"><a class="back" href="'+(archiveOpen()?"#worlds":"#upload")+'">← '+(archiveOpen()?"Worlds":"메인으로")+'</a>'+
     '<div class="cd-top"><div class="cd-media iri">'+(media||'<div class="ph" aria-hidden="true">'+esc((w.name||"?").charAt(0))+'</div>')+'</div>'+
     '<div class="cd-prof"><span class="d-meta">WORLD</span><h1>'+esc(w.name)+'</h1>'+(w.sub?'<p class="sub">'+esc(w.sub)+'</p>':"")+(w.body?'<div class="prose">'+prose(w.body)+'</div>':"")+
     (cats.length>1?'<nav class="chips" aria-label="캐릭터 카테고리">'+cats.map(function(g,k){return '<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#w-'+esc(w.id)+'" data-act="jump" data-to="cat-'+k+'">'+esc(g.name)+'<span>'+(g.list.length+g.people.length+g.soon.length)+'</span></a>';}).join("")+'</nav>':"")+
@@ -463,7 +474,7 @@ function worldView(w){
     (lore.length?'<section class="cd-sec"><div class="cd-h"><span class="num">i</span><h2>세계관 노트</h2></div><div class="lore">'+lore.map(function(x){return '<article class="lore-card"><h3>'+esc(x.title)+'</h3><div class="prose">'+prose(x.body)+'</div></article>';}).join("")+'</div></section>':"")+
     (function(){var d=String(w.detail||"").trim(),u=safeUrl(d)||(/^#[\w-]+$/.test(d)?d:"");
       return '<div class="cd-end w-detail">'+(u?'<a class="pill" href="'+esc(u)+'"'+(u.charAt(0)==="#"?"":' target="_blank" rel="noopener"')+'><span class="l">상세 세계관 소개 페이지 가기 ↗</span></a>':'<span class="w-detail-soon">상세 세계관 소개 페이지 · 준비 중</span>')+
-        '<a class="abtn" style="display:inline-flex;align-items:center;text-decoration:none" href="#worlds">← 다른 세계관</a></div>';})()+
+        (archiveOpen()?'<a class="abtn" style="display:inline-flex;align-items:center;text-decoration:none" href="#worlds">← 다른 세계관</a>':"")+'</div>';})()+
     '</main>'+footer();
 }
 var VOID_TAGS={area:1,base:1,br:1,col:1,embed:1,hr:1,img:1,input:1,link:1,meta:1,source:1,track:1,wbr:1};
@@ -577,6 +588,8 @@ function dock(){
 /* ---------- Notes: 흐물렁이 올리는 짧은 글 + 당겨서 새로고침 ---------- */
 /* 캐릭터·세계관 공개 스위치: data.json의 site.archiveOpen을 true로 바꾸면 다시 열려요 */
 function archiveOpen(){return S.site.archiveOpen!==false;}
+/* 전체가 닫혀 있어도 worlds에 "open": true라고 적은 세계관은 열려 있어요 */
+function worldOpen(w){return archiveOpen()||!!(w&&w.open);}
 function closedPage(){
   return subHeader()+'<main class="wrap detail"><div class="post closed"><a class="back" href="#top">← 메인으로</a>'+
     '<div class="d-meta" style="margin-top:20px">( Closed )</div><h1>잠시 닫아두었어요</h1>'+
@@ -1015,7 +1028,7 @@ function route(){
   var ovs=document.querySelectorAll(".reader,.lb");for(var oi=0;oi<ovs.length;oi++)ovs[oi].remove();document.body.style.overflow="";
   var h=decodeURIComponent((location.hash||"").slice(1)),html,mode="home",anchor=null;
   var m=/^(c|p|g)-(.+)$/.exec(h),cd=/^cd-(.+)$/.exec(h);
-  if(!archiveOpen()&&(cd||(m&&m[1]==="c")||h==="all-chars"||h==="worlds"||/^w-/.test(h))){mode=h;html=closedPage();}
+  if(!archiveOpen()&&(cd||(m&&m[1]==="c")||h==="all-chars"||h==="worlds"||(/^w-/.test(h)&&!worldOpen(find(S.worlds||[],h.slice(2)))))){mode=h;html=closedPage();}
   else if(cd){var cc=find(S.chars,cd[1]);if(cc){mode=h;html=charDetail(cc);}}
   else if(m){
     var item=m[1]==="c"?find(S.chars,m[2]):m[1]==="p"?find(S.posts,m[2]):find(S.gifts,m[2]);
@@ -1038,9 +1051,10 @@ function route(){
 /* 섹션 배경: data.json site.theme이 "white"면 전부 화이트, "black"이면 전부 블랙 (없으면 화이트 → 버건디 → 블랙 순서) */
 function siteTheme(){var t=S&&S.site&&S.site.theme;return t==="white"||t==="black"?t:"";}
 function homeSecs(){
-  var list=(archiveOpen()?[charsSec(),worldsSec(),feedSec(),giftsSec(),linksSec()]:[feedSec(),giftsSec(),linksSec()]).filter(Boolean);
+  var list=(archiveOpen()?[charsSec(),worldsSec(),feedSec(),uploadSec(),linksSec()]:[feedSec(),uploadSec(),linksSec()]).filter(Boolean);
   var th=siteTheme(),TH=th==="white"?["bone"]:th==="black"?["dark"]:["bone","wine","dark"];
-  return list.map(function(h,k){return h.replace("@T",TH[k%TH.length]);}).join("")+askSec(TH[list.length%TH.length]);
+  /* 축전·선물은 항상 맨 아래 */
+  return list.map(function(h,k){return h.replace("@T",TH[k%TH.length]);}).join("")+askSec(TH[list.length%TH.length])+giftsSec().replace("@T",TH[(list.length+1)%TH.length]);
 }
 window.addEventListener("hashchange",route);
 

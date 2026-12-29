@@ -115,6 +115,23 @@
 }
 ```
 
+### 업로드 (`uploads`)
+공지 바로 아래 **UPLOAD** 칸에 큰 카드로 나와요. 적은 순서대로 보이고, 하나도 없으면 칸이 사라져요.
+```json
+{
+  "id": "diary",
+  "title": "퇴역 센티넬의 어부일지",
+  "date": "2026-12-30",
+  "image": "assets/diary/main.webp", ← 가로 16:9 추천. 움직이는 webp나 mp4도 돼요
+  "poster": "",                      ← mp4일 때 뜨기 전에 보이는 사진 (선택)
+  "link": "https://hmulleong.com/diary/",
+  "world": "ballast",                ← 세계관 id. 적으면 세계관 버튼이 생겨요 (선택)
+  "note": "한 줄 설명"
+}
+```
+- 어부일지 페이지 파일은 `diary/` 폴더에 있어요. 크랙 배너 그림은 `assets/diary/banner.webp`예요. 같은 이름으로 덮어쓰면 바뀌어요.
+- `archiveOpen`이 false여도 세계관에 `"open": true`를 적으면 그 세계관만 열려요.
+
 ## 실수했을 때
 
 - 사이트에 "data.json을 불러오지 못했어요"가 뜨면 **쉼표나 따옴표**가 빠진 거예요.
