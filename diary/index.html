@@ -212,15 +212,15 @@ button:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
 <script>
 /* ── 여기만 고치면 돼요 ──
    그룹: [탭 이름, [인물들]]
-   인물: [이름, 소속, 능력, 체형, 현 상태, 성격 키워드, 한마디, 이미지 파일 이름, 얼굴 비공개면 1, 그림이 잘린 쪽(L 왼쪽, R 오른쪽)]
+   인물: [이름, 소속, 능력, 체형, 현 상태, 성격 키워드, 한마디, 이미지 파일 이름, 얼굴 비공개면 1, 그림이 잘린 쪽(L 왼쪽, R 오른쪽), 나이와 생일(없으면 줄이 안 나와요)]
    이미지 칸('')이 비어 있으면 그림자가 나와요. 이미지는 이 페이지와 같이 올린 파일만 보여요. */
 const GROUPS=[
 ['리버브',[
-['도겸','리버브 팀 리더','언령. 말한 것이 그대로 현실이 된다','185cm, 어깨가 넓고 탄탄한 체형','유지율 62%, 잠을 잘 못 잠','책임감, 인내심, 무뚝뚝함','좀 더 손 잡아줄 수 있습니까?','dogyeom.webp',0,'L'],
-['태하','리버브 팀 딜러','카피얼. 닿은 상대의 능력을 복제한다','187cm, 선이 굵은 근육질','유지율 60%, 이명과 어지럼증','본능적, 솔직함, 장난기','갑자기 들어서 놀랐다고? 하. 어쩌라고.','taeha.webp',0,''],
-['하진','리버브 팀 서포터, 저격수','간섭 완충. 부딪치는 능력을 흘려보낸다','187cm, 두툼하고 단단한 체형','유지율 65%, 가게 장부 정리 중','냉철함, 꼼꼼함, 의심 많음','저 사람이 뭔지 알 필요가 있어.','hajin.webp',0,''],
-['은결','리버브 팀 힐러','치유. 닿지 않고도 한 사람씩 고친다','185cm, 어깨가 넓고 팔다리가 긴 체형','유지율 69%, 주머니에 알사탕 가득','능글맞음, 장난기, 속을 숨김','이쁜이. 이쁜이라고 불러도 돼?','eungyeol.webp',0,'LR'],
-['린','리버브 팀 근접 딜러, 막내','체크메이트. 상대의 약점과 찌를 순간이 보인다','189cm, 다섯 중 제일 크고 탄탄한 체형','유지율 68%, 가시지 않는 두통','예민함, 낯가림, 질문 많음','그... 옆에 있으면 머리가 안... 안 아파서.. 조금만 더..','rin.webp',0,'R']]],
+['도겸','리버브 팀 리더','언령. 말한 것이 그대로 현실이 된다','185cm, 어깨가 넓고 탄탄한 체형','유지율 62%, 잠을 잘 못 잠','책임감, 인내심, 무뚝뚝함','좀 더 손 잡아줄 수 있습니까?','dogyeom.webp',0,'L','37세, 1월 13일생'],
+['태하','리버브 팀 딜러','카피얼. 닿은 상대의 능력을 복제한다','187cm, 선이 굵은 근육질','유지율 60%, 이명과 어지럼증','본능적, 솔직함, 장난기','갑자기 들어서 놀랐다고? 하. 어쩌라고.','taeha.webp',0,'','35세, 7월 21일생'],
+['하진','리버브 팀 서포터, 저격수','간섭 완충. 부딪치는 능력을 흘려보낸다','187cm, 두툼하고 단단한 체형','유지율 65%, 가게 장부 정리 중','냉철함, 꼼꼼함, 의심 많음','저 사람이 뭔지 알 필요가 있어.','hajin.webp',0,'','37세, 9월 12일생'],
+['은결','리버브 팀 힐러','치유. 닿지 않고도 한 사람씩 고친다','185cm, 어깨가 넓고 팔다리가 긴 체형','유지율 69%, 주머니에 알사탕 가득','능글맞음, 장난기, 속을 숨김','이쁜이. 이쁜이라고 불러도 돼?','eungyeol.webp',0,'LR','36세, 4월 23일생'],
+['린','리버브 팀 근접 딜러, 막내','체크메이트. 상대의 약점과 찌를 순간이 보인다','189cm, 다섯 중 제일 크고 탄탄한 체형','유지율 68%, 가시지 않는 두통','예민함, 낯가림, 질문 많음','그... 옆에 있으면 머리가 안... 안 아파서.. 조금만 더..','rin.webp',0,'R','33세, 11월 2일생']]],
 ['널헤븐',[
 ['박 영감','널헤븐 이장','없음. 경운기 운전은 마을 최고','키는 작아도 손이 크고 두툼함','고구마 배달 중','오지랖, 호탕함, 정 많음','젊은 놈들이 밥을 든든히 묵어야지!','park.webp',0,'LR'],
 ['최 원장','널헤븐 보건소 의사','없음. 눈썰미가 예사롭지 않음','마른 체형, 구부정한 어깨','만성 피로, 하품 중','귀찮음, 무심함, 눈치 빠름','…약 먹고 자. 다음.','choi.webp',0,'LR'],
@@ -381,12 +381,12 @@ $('#next').onclick=()=>{if(root.dataset.p==='time'){mapview();return}if(root.dat
 $('#back').onclick=()=>{const p=root.dataset.p;clearInterval(typ);if(p==='city'){go('map');place=null;visit(spot());return}if(p==='form'){go('map');visit(PLACES.findIndex(q=>q[0]==='옆집'));return}if(p==='map'){timeline();return}if(p==='time'){go('who');people(back,300);return}if(from==='time'||from==='city'){const f=from;from='main';if(f==='city')city();else timeline();return}go('main');$('#go').focus({preventScroll:true})};
 let back=0;
 const group=i=>{if(i===g)return;g=i;if(root.dataset.p==='who')back=i;root.dataset.tone=i===3&&!Q(GROUPS[3][0])?'l':'';[...tabs.children].forEach((b,k)=>{b.setAttribute('aria-selected',k===i);if(k===i)setTimeout(()=>tabs.scrollTo({left:b.offsetLeft-tabs.clientWidth/2,behavior:'smooth'}),60)});const L=GROUPS[i][1];names.replaceChildren(...(L.length>1?L.map((p,k)=>{const b=document.createElement('button');b.type='button';b.textContent=p[0];b.onclick=()=>show(k);return b}):[]));n=-1;show(0)};
-const show=k=>{if(k===n)return;n=k;const[nm,role,abil,body,now,key,ds,src,hid,cut='']=GROUPS[g][1][k];[...names.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===k);if(i===k)names.scrollTo({left:b.offsetLeft-(names.clientWidth-b.offsetWidth)/2,behavior:still?'auto':'smooth'})});
+const show=k=>{if(k===n)return;n=k;const[nm,role,abil,body,now,key,ds,src,hid,cut='',age='']=GROUPS[g][1][k];[...names.children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===k);if(i===k)names.scrollTo({left:b.offsetLeft-(names.clientWidth-b.offsetWidth)/2,behavior:still?'auto':'smooth'})});
  const old=fig,el=document.createElement('div');el.className='fig '+[...cut].join(' ');let ready=null;if(src){const m=new Image;m.src=src;m.alt=nm;el.append(m);if(!m.complete){el.style.visibility='hidden';ready=m.decode().catch(()=>{})}}else el.innerHTML=shade(hid,root.dataset.tone);$('#stage').append(el);fig=el;
  if(old){if(still)old.remove();else old.animate([{transform:'none',opacity:1},{transform:'translateY(60%)',opacity:0}],{duration:200,easing:'cubic-bezier(.6,0,.9,.5)',fill:'forwards'}).onfinish=()=>old.remove()}
  const rise=d=>{el.style.visibility='';if(!still)el.animate([{transform:'translateY(106%)',offset:0},{transform:'translateY(-2.5%)',offset:.56,easing:'ease-in-out'},{transform:'translateY(.7%)',offset:.78,easing:'ease-in-out'},{transform:'none',offset:1}],{duration:800,delay:d,easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'})};
  if(ready)ready.then(()=>{if(fig===el)rise(0)});else rise(old?120:first);
- const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},wait=old?160:first+180,dl=mk('dl','up');[['능력',abil],['체형',body],['현 상태',now],['성격',key]].forEach(([l,v],i)=>{const a=mk('dt','',l),b=mk('dd','',v);[a,b].forEach(e=>{e.style.setProperty('--d',wait+'ms');e.style.setProperty('--i',i+2)});dl.append(a,b)});
+ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},wait=old?160:first+180,dl=mk('dl','up');[...(age?[['나이',age]]:[]),['능력',abil],['체형',body],['현 상태',now],['성격',key]].forEach(([l,v],i)=>{const a=mk('dt','',l),b=mk('dd','',v);[a,b].forEach(e=>{e.style.setProperty('--d',wait+'ms');e.style.setProperty('--i',i+2)});dl.append(a,b)});
  const hd=mk('div','up'),h=mk('h2','',nm),rl=mk('p','r',role),q=mk('p','t'),sp=mk('span'),gh=mk('i');[h,rl].forEach((e,i)=>{e.style.setProperty('--d',wait+'ms');e.style.setProperty('--i',i)});hd.append(h,rl);q.append(sp,gh);box.replaceChildren(hd,dl,q);
  const line='\u201c'+ds+'\u201d';clearInterval(typ);let c=still?line.length:0;const put=()=>{sp.textContent=line.slice(0,c);gh.textContent=line.slice(c)};put();const st=performance.now()+wait+430;if(!still)typ=setInterval(()=>{c=Math.max(0,Math.min(line.length,Math.floor((performance.now()-st)/42)));put();if(c>=line.length)clearInterval(typ)},30);box.onclick=()=>{clearInterval(typ);c=line.length;put()}};
 const load=()=>{const a=$('#map img'),b=$('#cm img');if(!a.getAttribute('src')){a.src='nullhaven.webp';b.src='saintcity.webp'}};
